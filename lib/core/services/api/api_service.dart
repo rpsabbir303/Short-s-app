@@ -74,9 +74,7 @@ class ApiService {
           await MultipartFile.fromFile(
             imagePath,
             filename: "$imageName.$extension",
-            contentType: mimeType != null
-                ? DioMediaType.parse(mimeType)
-                : DioMediaType.parse("image/jpeg"),
+            contentType: DioMediaType.parse(mimeType!),
           ),
         ),
       );
