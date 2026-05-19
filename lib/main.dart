@@ -7,6 +7,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:testemu/core/utils/extensions/extension.dart';
 
 import 'app.dart';
+import 'core/config/api/api_end_point.dart';
 import 'core/config/dependency/dependency_injection.dart';
 import 'core/config/performance/performance_config.dart';
 import 'package:get/get.dart';
@@ -47,6 +48,7 @@ Future<void> main() async {
   PerformanceConfig.init();
 
   await init.tryCatch();
+  await ApiEndPoint.init();
 
   // Device check: init push notifications only on Android/iOS (not web)
   if (FCMService.isSupportedDevice) {
