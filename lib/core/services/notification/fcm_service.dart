@@ -146,27 +146,25 @@ class FCMService {
     try {
       String? token = await _firebaseMessaging.getToken();
 
-      if (token != null) {
-        debugPrint('📱 FCM Token: $token');
+      debugPrint('📱 FCM Token: $token');
+
+      await LocalStorage.setString(
+          LocalStorageKeys.fcmToken, token!);
+
+      LocalStorage.fcmToken = token;
+
+      /// Token refresh listener
+      _firebaseMessaging.onTokenRefresh.listen((newToken) async {
+        debugPrint('🔄 Token Refreshed');
 
         await LocalStorage.setString(
-            LocalStorageKeys.fcmToken, token);
+            LocalStorageKeys.fcmToken, newToken);
 
-        LocalStorage.fcmToken = token;
+        LocalStorage.fcmToken = newToken;
+      });
 
-        /// Token refresh listener
-        _firebaseMessaging.onTokenRefresh.listen((newToken) async {
-          debugPrint('🔄 Token Refreshed');
-
-          await LocalStorage.setString(
-              LocalStorageKeys.fcmToken, newToken);
-
-          LocalStorage.fcmToken = newToken;
-        });
-
-        return token;
-      }
-    } catch (e) {
+      return token;
+        } catch (e) {
       debugPrint('Token Error: $e');
     }
 

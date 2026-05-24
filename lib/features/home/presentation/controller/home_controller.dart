@@ -12,6 +12,7 @@ import 'package:testemu/features/home/model/banner_model.dart';
 import 'package:testemu/features/home/model/category_model.dart';
 import 'package:testemu/features/home/model/movie_model.dart';
 import 'package:testemu/features/home/model/remainder_model.dart';
+import 'package:testemu/features/home/model/subcategory_model.dart';
 import 'package:testemu/features/home/repository/category_repository.dart';
 import 'package:testemu/features/my_list/presenter/controller/my_list_controller.dart';
 import 'package:testemu/features/notifications/data/model/notification_model.dart';
@@ -34,7 +35,7 @@ class HomeController extends GetxController {
   // Observable variables
   var selectedCategory = 'popular'.obs;
   var selectedMyListCategory = 'Recently Watched'.obs;
-  var selectedLibraryCategory = 'Most Popular'.obs;
+  var selectedLibrarySubCategory = 'All'.obs;
   var selectedVipFilter = 'Daily'.obs;
   var selectedRankingFilter = 'Most Popular'.obs;
   var userName = 'user'.obs;
@@ -59,13 +60,8 @@ class HomeController extends GetxController {
   final RxBool isError = false.obs;
   final RxString errorMessage = ''.obs;
   final List<Reminder> reminders = RxList<Reminder>();
-  final List<String> libraryMovies = ['All', 'Featured', 'Movie'];
-  final List<String> libraryMovies2 = [
-    'All',
-    'Contemporary',
-    'Recently Watched',
-  ];
-  final List<String> libraryMovies3 = ['Realistic', 'Suspense', 'Urban'];
+  final List<SubCategory> librarySubCategories = RxList<SubCategory>();
+  final RxBool isLoadingLibrarySubCategories = false.obs;
 
   final List<String> myListCategories = ['Recently Watched', 'My Collection '];
 
@@ -178,13 +174,29 @@ class HomeController extends GetxController {
     return filteredMoviesBySelectedCategory;
   }
 
+  bool _movieMatchesCategory(Movie movie, Category selected) {
+    final categoryId = selected.id;
+    final ids = movie.categoryIds;
+    if (ids != null && ids.isNotEmpty) {
+      return ids.contains(categoryId);
+    }
+    if (movie.categoryId != null && movie.categoryId == categoryId) {
+      return true;
+    }
+    final name = selected.name.trim().toLowerCase();
+    final names = movie.categories;
+    if (names != null && names.isNotEmpty) {
+      return names.any((c) => c.trim().toLowerCase() == name);
+    }
+    return movie.category?.trim().toLowerCase() == name;
+  }
+
   // Movies filtered from backend list based on selected category name
   List<Movie> get filteredMoviesBySelectedCategory {
     if (selectedCategory.value.isEmpty || categories.isEmpty) {
       return movies;
     }
 
-    // Find the selected category from categories list
     final selectedCategoryLower = selectedCategory.value.trim().toLowerCase();
     Category? selectedCategoryObj;
     try {
@@ -195,18 +207,12 @@ class HomeController extends GetxController {
       selectedCategoryObj = null;
     }
 
-    // If category found, filter by categoryId (more reliable)
     if (selectedCategoryObj != null) {
       return movies
-          .where(
-            (movie) =>
-                movie.categoryId != null &&
-                movie.categoryId == selectedCategoryObj!.id,
-          )
+          .where((movie) => _movieMatchesCategory(movie, selectedCategoryObj!))
           .toList();
     }
 
-    // Fallback: filter by category name (case-insensitive)
     return movies
         .where(
           (movie) =>
@@ -281,6 +287,49 @@ class HomeController extends GetxController {
     return vipMovies;
   }
 
+  List<String> get librarySubCategoryFilters {
+    final names = librarySubCategories.map((item) => item.name).toList();
+    return ['All', ...names];
+  }
+
+  List<Movie> get filteredLibraryMovies {
+    final libraryMovies = filteredMoviesBySelectedCategory;
+    final selected = selectedLibrarySubCategory.value.trim();
+
+    if (selected.isEmpty || selected.toLowerCase() == 'all') {
+      return libraryMovies;
+    }
+
+    SubCategory? selectedSubCategory;
+    try {
+      selectedSubCategory = librarySubCategories.firstWhere(
+        (item) => item.name.trim().toLowerCase() == selected.toLowerCase(),
+      );
+    } catch (_) {
+      selectedSubCategory = null;
+    }
+
+    if (selectedSubCategory == null) {
+      return libraryMovies;
+    }
+
+    return libraryMovies.where((movie) {
+      return movie.allSubCategoryIds.contains(selectedSubCategory!.id);
+    }).toList();
+  }
+
+  String? get libraryCategoryId {
+    try {
+      return categories
+          .firstWhere(
+            (cat) => cat.name.trim().toLowerCase() == 'library',
+          )
+          .id;
+    } catch (_) {
+      return null;
+    }
+  }
+
   // Current ranking movies based on selected filter
   List<Movie> get currentRankingMovies {
     return filteredMoviesBySelectedCategory
@@ -292,7 +341,43 @@ class HomeController extends GetxController {
   void selectCategory(String category) {
     appLog('selectCategory: $category');
     selectedCategory.value = category.trim().toLowerCase();
+    if (selectedCategory.value == 'library') {
+      getLibrarySubCategories();
+    }
     update();
+  }
+
+  void selectLibrarySubCategory(String subCategory) {
+    selectedLibrarySubCategory.value = subCategory;
+    update();
+  }
+
+  Future<void> getLibrarySubCategories() async {
+    final categoryId = libraryCategoryId;
+    if (categoryId == null || categoryId.isEmpty) {
+      librarySubCategories.clear();
+      return;
+    }
+
+    isLoadingLibrarySubCategories.value = true;
+    try {
+      final result = await categoryRepository.getSubCategories(categoryId);
+      result.fold(
+        (l) {
+          appLog('getLibrarySubCategories error: $l');
+          librarySubCategories.clear();
+        },
+        (r) {
+          librarySubCategories.assignAll(r);
+          selectedLibrarySubCategory.value = 'All';
+        },
+      );
+    } catch (e) {
+      appLog('getLibrarySubCategories exception: $e');
+      librarySubCategories.clear();
+    } finally {
+      isLoadingLibrarySubCategories.value = false;
+    }
   }
 
   void selectMyListCategory(String category) {

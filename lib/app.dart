@@ -21,7 +21,6 @@ class MyApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         useInheritedMediaQuery: true,
         navigatorKey: Get.key,
-
         //showPerformanceOverlay:true, // ✅ Performance testing এর জন্য enable করা হয়েছে
         //locale: DevicePreview.locale(context),
         //builder: DevicePreview.appBuilder,

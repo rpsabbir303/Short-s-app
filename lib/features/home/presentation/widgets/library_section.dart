@@ -14,13 +14,13 @@ class LibrarySection extends StatelessWidget {
   final HomeController controller;
 
   const LibrarySection({super.key, required this.controller});
+
   @override
   Widget build(BuildContext context) {
     return Obx(() {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Library Section with Daily/Weekly filters
           Padding(
             padding: EdgeInsets.only(left: 10.0.w),
             child: Text(
@@ -32,34 +32,35 @@ class LibrarySection extends StatelessWidget {
               ),
             ),
           ),
-          SectionHeader(
-            subFilters: controller.libraryMovies,
-            selectedSubFilter: controller.selectedLibraryCategory.value,
-            onSubFilterSelected: (value) {
-              controller.selectedLibraryCategory.value = value;
-            },
-          ),
-          SectionHeader(
-            subFilters: controller.libraryMovies2,
-            selectedSubFilter: controller.selectedLibraryCategory.value,
-            onSubFilterSelected: (value) {
-              controller.selectedLibraryCategory.value = value;
-            },
-          ),
-          SectionHeader(
-            subFilters: controller.libraryMovies3,
-            selectedSubFilter: controller.selectedLibraryCategory.value,
-            onSubFilterSelected: (value) {
-              controller.selectedLibraryCategory.value = value;
-            },
-          ),
-
+          if (controller.isLoadingLibrarySubCategories.value)
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
+              child: SizedBox(
+                height: 32.h,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: 4,
+                  separatorBuilder: (_, __) => SizedBox(width: 16.w),
+                  itemBuilder: (_, __) => Container(
+                    width: 72.w,
+                    decoration: BoxDecoration(
+                      color: AppColors.white.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(20.r),
+                    ),
+                  ),
+                ),
+              ),
+            )
+          else if (controller.librarySubCategoryFilters.isNotEmpty)
+            SectionHeader(
+              subFilters: controller.librarySubCategoryFilters,
+              selectedSubFilter: controller.selectedLibrarySubCategory.value,
+              onSubFilterSelected: controller.selectLibrarySubCategory,
+            ),
           20.height,
-          // Show shimmer while loading
           if (controller.isLoading.value)
             const MoviesGridShimmer(itemCount: 8)
           else
-            // Library Movies Grid
             _buildMoviesGrid(),
         ],
       );
@@ -77,9 +78,9 @@ class LibrarySection extends StatelessWidget {
           crossAxisSpacing: 12.w,
           childAspectRatio: 0.60,
         ),
-        itemCount: controller.filteredMoviesBySelectedCategory.length,
+        itemCount: controller.filteredLibraryMovies.length,
         itemBuilder: (context, index) {
-          final movie = controller.filteredMoviesBySelectedCategory[index];
+          final movie = controller.filteredLibraryMovies[index];
           return TopChartCard(
             title: movie.title,
             imageUrl: OtherHelper.getImageUrl(

@@ -6,6 +6,7 @@ import 'package:testemu/features/home/model/banner_model.dart';
 import 'package:testemu/features/home/model/category_model.dart';
 import 'package:testemu/features/home/model/movie_model.dart';
 import 'package:testemu/features/home/model/remainder_model.dart';
+import 'package:testemu/features/home/model/subcategory_model.dart';
 
 class CategoryRepository {
   CategoryRepository._();
@@ -101,6 +102,31 @@ class CategoryRepository {
       return Right(allMovies);
     } catch (e) {
       errorLog(e, source: 'Movie Repository');
+      return Left(e.toString());
+    }
+  }
+
+  //--- Get Sub Categories ---//
+
+  Future<Either<String, List<SubCategory>>> getSubCategories(
+    String categoryId,
+  ) async {
+    try {
+      final apiResponse = await apiService.get(
+        apiEndPoint.getSubCategories,
+        queryParameters: {'categoryId': categoryId},
+      );
+      if (apiResponse.statusCode == 200) {
+        final response = SubCategoryResponse.fromJson(
+          apiResponse.data as Map<String, dynamic>,
+        );
+        return Right(response.data);
+      } else {
+        errorLog(apiResponse.data, source: 'SubCategory Repository');
+        return Left(apiResponse.message);
+      }
+    } catch (e) {
+      errorLog(e, source: 'SubCategory Repository');
       return Left(e.toString());
     }
   }
