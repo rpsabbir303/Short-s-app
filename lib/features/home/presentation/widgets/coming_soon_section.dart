@@ -23,14 +23,18 @@ class ComingSoonSection extends StatelessWidget {
     return Obx(() {
       /// 🔹 LOADING STATE
       if (controller.isLoading.value) {
+        final hasComingSoon = controller.reminders.isNotEmpty;
+
         return SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SectionHeader(title: 'Coming Soon'),
-              20.height,
-              const HorizontalListShimmer(itemCount: 3, itemHeight: 320),
-              30.height,
+              if (hasComingSoon) ...[
+                SectionHeader(title: 'Coming Soon'),
+                20.height,
+                const HorizontalListShimmer(itemCount: 3, itemHeight: 320),
+                30.height,
+              ],
               SectionHeader(title: 'New Release'),
               20.height,
               const MoviesGridShimmer(itemCount: 6),
@@ -40,6 +44,7 @@ class ComingSoonSection extends StatelessWidget {
       }
 
       final List<Movie> movies = controller.filteredMoviesBySelectedCategory;
+      final hasComingSoon = controller.reminders.isNotEmpty;
 
       /// 🔹 MAIN SCROLL VIEW
       return SingleChildScrollView(
@@ -47,12 +52,13 @@ class ComingSoonSection extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            /// Coming Soon
-            SectionHeader(title: 'Coming Soon'),
-            20.height,
-            _buildComingSoonMovies(),
-
-            30.height,
+            if (hasComingSoon) ...[
+              /// Coming Soon
+              SectionHeader(title: 'Coming Soon'),
+              20.height,
+              _buildComingSoonMovies(),
+              30.height,
+            ],
 
             /// New Release
             SectionHeader(title: 'New Release'),
