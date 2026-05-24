@@ -12,7 +12,6 @@ import 'package:testemu/core/constants/app_colors.dart';
 import 'package:testemu/core/constants/app_images.dart';
 import 'package:testemu/core/utils/enum/enum.dart';
 import 'package:testemu/core/utils/extensions/extension.dart';
-import 'package:testemu/features/setting/data/model/subscription_model.dart';
 import 'package:testemu/features/setting/presentation/controller/subscription_controller.dart';
 import 'package:testemu/features/setting/presentation/widgets/sub_card.dart';
 
@@ -22,9 +21,9 @@ class SubscriptionScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GetBuilder<SubscriptionController>(
-      init: SubscriptionController(),
       builder: (controller) {
-        if (controller.status == Status.loading) {
+        if (controller.status == Status.loading ||
+            controller.isRestoringPurchases) {
           return const CommonLoader();
         }
         if (controller.status == Status.error) {
@@ -81,12 +80,11 @@ class SubscriptionScreen extends StatelessWidget {
                       initialPage: 0,
                     ),
                     items: controller.subscriptions.map((subscription) {
-                      // Get the correct product ID based on platform
                       final productId =
-                          controller.getProductDetails(subscription)?.id ??
-                          (subscription.storeProductId ?? '');
+                          controller.storeProductIdFor(subscription);
 
                       return SubCard(
+                        controller: controller,
                         onTap: () => controller.buySubscription(productId),
                         subscription: subscription,
                       );

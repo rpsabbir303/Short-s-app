@@ -9,13 +9,22 @@ import 'package:testemu/features/setting/presentation/controller/subscription_co
 
 class SubCard extends StatelessWidget {
   final SubscriptionData subscription;
+  final SubscriptionController? controller;
   final VoidCallback? onTap;
-  const SubCard({super.key, required this.subscription, this.onTap});
+  const SubCard({
+    super.key,
+    required this.subscription,
+    this.controller,
+    this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.find<SubscriptionController>();
-    final productDetails = controller.getProductDetails(subscription);
+    final subController =
+        controller ??
+        (Get.isRegistered<SubscriptionController>()
+            ? Get.find<SubscriptionController>()
+            : null);
 
     // Use IAP product data if available, otherwise fall back to API data
     final displayName = subscription.name ?? "";
@@ -29,9 +38,13 @@ class SubCard extends StatelessWidget {
     final displayDuration = subscription.duration ?? "";
     // final displayDuration = subscription.duration ?? "";
 
-    // Get product ID to check subscription status
-    final productId = productDetails?.id ?? (subscription.storeProductId ?? '');
-    final isSubscribed = controller.isProductSubscribed(productId);
+    final productId = subController?.storeProductIdFor(subscription) ??
+        subscription.storeProductId ??
+        '';
+    final isSubscribed = subController?.isProductSubscribed(productId) ?? false;
+    final showPurchaseLoading = subController != null &&
+        (subController.isPurchaseInProgress ||
+            subController.isRestoringPurchases);
 
     return Container(
       decoration: BoxDecoration(
@@ -89,7 +102,8 @@ class SubCard extends StatelessWidget {
                   ),
                 )
               : CommonButton(
-                  onTap: onTap,
+                  onTap: showPurchaseLoading ? null : onTap,
+                  isLoading: showPurchaseLoading,
                   isGradient: false,
                   borderColor: AppColors.buton,
                   buttonColor: AppColors.buton,

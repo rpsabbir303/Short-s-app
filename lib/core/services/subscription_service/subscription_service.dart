@@ -31,7 +31,10 @@ class SubscriptionService {
   /// ===============================
   /// INIT (Call Once in main or splash)
   /// ===============================
-  Future<void> init({required List<String> productIds}) async {
+  Future<void> init({
+    required List<String> productIds,
+    bool restorePurchasesOnInit = false,
+  }) async {
     try {
       if (!(Platform.isAndroid || Platform.isIOS)) {
         debugPrint("❌ Platform not supported");
@@ -47,7 +50,8 @@ class SubscriptionService {
 
       debugPrint("✅ IAP Available");
 
-      /// Listen purchase updates
+      /// Avoid duplicate listeners when subscription screen reloads IAP.
+      await _purchaseSubscription?.cancel();
       _purchaseSubscription = _iap.purchaseStream.listen(
         _handlePurchaseUpdates,
         onDone: () => _purchaseSubscription?.cancel(),
@@ -59,8 +63,10 @@ class SubscriptionService {
       /// Load products
       await _loadProducts(productIds);
 
-      /// Restore previous purchases
-      await restorePurchases();
+      /// Only restore when user explicitly requests (not on screen load).
+      if (restorePurchasesOnInit) {
+        await restorePurchases();
+      }
     } catch (e) {
       debugPrint("🔥 Init Exception: $e");
     }
@@ -183,11 +189,6 @@ class SubscriptionService {
             _isSubscribed = true;
             restoredPurchases.add(purchase);
             debugPrint("🔄 Restored subscription: ${purchase.productID}");
-
-            /// iOS specific: auto-deliver restored product
-            if (Platform.isIOS) {
-              _deliverProduct(purchase);
-            }
           } else {
             debugPrint("❌ Invalid restored purchase");
           }
