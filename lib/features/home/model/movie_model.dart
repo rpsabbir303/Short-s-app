@@ -45,6 +45,8 @@ class Movie {
   final String? categoryId;
   final List<String>? categoryIds;
   final List<String>? categories;
+  final List<String>? subCategories;
+  final List<String>? subCategoryIds;
   final String? type;
   final String genre;
   final List<String> tags;
@@ -60,6 +62,7 @@ class Movie {
   final DateTime releaseDate;
   final DateTime createdAt;
   final DateTime updatedAt;
+  final int version;
 
   Movie({
     required this.id,
@@ -68,6 +71,8 @@ class Movie {
     this.categoryId,
     this.categoryIds,
     this.categories,
+    this.subCategories,
+    this.subCategoryIds,
     this.type,
     required this.genre,
     required this.tags,
@@ -83,7 +88,19 @@ class Movie {
     required this.releaseDate,
     required this.createdAt,
     required this.updatedAt,
+    this.version = 0,
   });
+
+  List<String> get allSubCategoryIds {
+    final ids = <String>{};
+    if (subCategoryIds != null) {
+      ids.addAll(subCategoryIds!.where((id) => id.isNotEmpty));
+    }
+    if (subCategories != null) {
+      ids.addAll(subCategories!.where((id) => id.isNotEmpty));
+    }
+    return ids.toList();
+  }
 
   factory Movie.fromJson(Map<String, dynamic> json) {
     return Movie(
@@ -93,6 +110,8 @@ class Movie {
       categoryId: _parseId(json['categoryId']),
       categoryIds: _parseIdList(json['categoryIds']),
       categories: _parseStringList(json['categories']),
+      subCategories: _parseIdList(json['subCategories']),
+      subCategoryIds: _parseIdList(json['subCategoryIds']),
       type: json['type'],
       genre: json['genre'] ?? '',
       tags: (json['tags'] as List<dynamic>? ?? [])
@@ -111,6 +130,7 @@ class Movie {
           DateTime.tryParse(json['releaseDate'] ?? '') ?? DateTime.now(),
       createdAt: DateTime.tryParse(json['createdAt'] ?? '') ?? DateTime.now(),
       updatedAt: DateTime.tryParse(json['updatedAt'] ?? '') ?? DateTime.now(),
+      version: json['__v'] ?? 0,
     );
   }
 
@@ -122,6 +142,8 @@ class Movie {
       'categoryId': categoryId,
       'categoryIds': categoryIds,
       'categories': categories,
+      'subCategories': subCategories,
+      'subCategoryIds': subCategoryIds,
       'type': type,
       'genre': genre,
       'tags': tags,
@@ -137,6 +159,7 @@ class Movie {
       'releaseDate': releaseDate.toIso8601String(),
       'createdAt': createdAt.toIso8601String(),
       'updatedAt': updatedAt.toIso8601String(),
+      '__v': version,
     };
   }
 }

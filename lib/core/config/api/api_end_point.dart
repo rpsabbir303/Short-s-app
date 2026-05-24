@@ -89,6 +89,7 @@ class ApiEndPoint {
   final String verifyPurchase = "/subscription/create-iap-subscription";
 
   final String getCategories = "/category";
+  final String getSubCategories = "/subcategory/";
 
   final String getTrailers = "/trailer/all-trailers";
 
