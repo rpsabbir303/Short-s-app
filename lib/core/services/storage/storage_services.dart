@@ -44,8 +44,7 @@ class LocalStorage {
     myName = localStorage.getString(LocalStorageKeys.myName) ?? "";
     myEmail = localStorage.getString(LocalStorageKeys.myEmail) ?? "";
 
-    isSubscribed =
-        localStorage.getBool(LocalStorageKeys.isSubscribed) ?? false;
+    isSubscribed = localStorage.getBool(LocalStorageKeys.isSubscribed) ?? false;
     isGuest = localStorage.getBool(LocalStorageKeys.isGuest) ?? false;
 
     // Handle user role with fallback to jobSeeker
