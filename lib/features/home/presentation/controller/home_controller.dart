@@ -178,13 +178,29 @@ class HomeController extends GetxController {
     return filteredMoviesBySelectedCategory;
   }
 
+  bool _movieMatchesCategory(Movie movie, Category selected) {
+    final categoryId = selected.id;
+    final ids = movie.categoryIds;
+    if (ids != null && ids.isNotEmpty) {
+      return ids.contains(categoryId);
+    }
+    if (movie.categoryId != null && movie.categoryId == categoryId) {
+      return true;
+    }
+    final name = selected.name.trim().toLowerCase();
+    final names = movie.categories;
+    if (names != null && names.isNotEmpty) {
+      return names.any((c) => c.trim().toLowerCase() == name);
+    }
+    return movie.category?.trim().toLowerCase() == name;
+  }
+
   // Movies filtered from backend list based on selected category name
   List<Movie> get filteredMoviesBySelectedCategory {
     if (selectedCategory.value.isEmpty || categories.isEmpty) {
       return movies;
     }
 
-    // Find the selected category from categories list
     final selectedCategoryLower = selectedCategory.value.trim().toLowerCase();
     Category? selectedCategoryObj;
     try {
@@ -195,18 +211,12 @@ class HomeController extends GetxController {
       selectedCategoryObj = null;
     }
 
-    // If category found, filter by categoryId (more reliable)
     if (selectedCategoryObj != null) {
       return movies
-          .where(
-            (movie) =>
-                movie.categoryId != null &&
-                movie.categoryId == selectedCategoryObj!.id,
-          )
+          .where((movie) => _movieMatchesCategory(movie, selectedCategoryObj!))
           .toList();
     }
 
-    // Fallback: filter by category name (case-insensitive)
     return movies
         .where(
           (movie) =>

@@ -43,6 +43,8 @@ class Movie {
   final String title;
   final String? category;
   final String? categoryId;
+  final List<String>? categoryIds;
+  final List<String>? categories;
   final String? type;
   final String genre;
   final List<String> tags;
@@ -64,6 +66,8 @@ class Movie {
     required this.title,
     this.category,
     this.categoryId,
+    this.categoryIds,
+    this.categories,
     this.type,
     required this.genre,
     required this.tags,
@@ -86,7 +90,9 @@ class Movie {
       id: json['_id'] ?? '',
       title: json['title'] ?? '',
       category: json['category'],
-      categoryId: json['categoryId'],
+      categoryId: _parseId(json['categoryId']),
+      categoryIds: _parseIdList(json['categoryIds']),
+      categories: _parseStringList(json['categories']),
       type: json['type'],
       genre: json['genre'] ?? '',
       tags: (json['tags'] as List<dynamic>? ?? [])
@@ -114,6 +120,8 @@ class Movie {
       'title': title,
       'category': category,
       'categoryId': categoryId,
+      'categoryIds': categoryIds,
+      'categories': categories,
       'type': type,
       'genre': genre,
       'tags': tags,
@@ -131,6 +139,26 @@ class Movie {
       'updatedAt': updatedAt.toIso8601String(),
     };
   }
+}
+
+String? _parseId(dynamic value) {
+  if (value == null) return null;
+  if (value is Map && value[r'$oid'] != null) {
+    return value[r'$oid'].toString();
+  }
+  return value.toString();
+}
+
+List<String>? _parseIdList(dynamic value) {
+  if (value == null) return null;
+  if (value is! List) return null;
+  return value.map((e) => _parseId(e) ?? e.toString()).toList();
+}
+
+List<String>? _parseStringList(dynamic value) {
+  if (value == null) return null;
+  if (value is! List) return null;
+  return value.map((e) => e.toString()).toList();
 }
 
 //--- Meta Model ---//

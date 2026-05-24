@@ -150,19 +150,23 @@ class ApiEndPoint {
 
 /// Local backend — must match creepy-short-main `.env` PORT (default 5000).
 
-const String localServerBaseUrl = 'http://127.0.0.1:5000';
+//const String localServerBaseUrl = 'http://127.0.0.1:5000';
+const String localServerBaseUrl = 'https://api.creepy-shorts.com';
 
 
 
-const String _localBackendHost = '127.0.0.1';
+//const String _localBackendHost = '127.0.0.1';
+const String _localBackendHost = 'api.creepy-shorts.com';
 
-const int _localBackendPort = 5000;
+//const int _localBackendPort = 5000;
+//const int _localBackendPort = 443;
 
 
 
 /// PC LAN IPv4 — physical phone on same Wi‑Fi (`ipconfig` → IPv4).
 
-const String _localLanHost = '192.168.10.98';
+//const String _localLanHost = '192.168.10.98';
+const String _localLanHost = 'api.creepy-shorts.com';
 
 
 
@@ -206,7 +210,7 @@ Future<String> _resolveLocalBackendBaseUrl() async {
 
         if (!android.isPhysicalDevice) {
 
-          return 'http://10.0.2.2:$_localBackendPort';
+          return 'https://$_localLanHost';
 
         }
 
@@ -218,7 +222,7 @@ Future<String> _resolveLocalBackendBaseUrl() async {
 
     }
 
-    return 'http://$_localLanHost:$_localBackendPort';
+    return 'https://$_localLanHost';
 
   }
 
@@ -240,7 +244,7 @@ String _localBackendBaseUrlSync() {
 
     case TargetPlatform.android:
 
-      return 'http://10.0.2.2:$_localBackendPort';
+      return 'https://$_localLanHost';
 
     case TargetPlatform.iOS:
 
@@ -250,7 +254,7 @@ String _localBackendBaseUrlSync() {
 
     case TargetPlatform.linux:
 
-      return 'http://$_localBackendHost:$_localBackendPort';
+      return 'https://$_localBackendHost';
 
     default:
 

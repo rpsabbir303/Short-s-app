@@ -48,6 +48,8 @@ class Movie {
   final String title;
   final String? category;
   final String? categoryId;
+  final List<String>? categoryIds;
+  final List<String>? categories;
   final String genre;
   final List<String> tags;
   final String description;
@@ -68,6 +70,8 @@ class Movie {
     required this.title,
     this.category,
     this.categoryId,
+    this.categoryIds,
+    this.categories,
     required this.genre,
     required this.tags,
     required this.description,
@@ -89,7 +93,9 @@ class Movie {
       id: json['_id'] ?? '',
       title: json['title'] ?? '',
       category: json['category'],
-      categoryId: json['categoryId'],
+      categoryId: _parseDetailId(json['categoryId']),
+      categoryIds: _parseDetailIdList(json['categoryIds']),
+      categories: _parseDetailStringList(json['categories']),
       genre: json['genre'] ?? '',
       tags: (json['tags'] as List<dynamic>? ?? [])
           .map((e) => e.toString())
@@ -109,6 +115,21 @@ class Movie {
       version: json['__v'] ?? 0,
     );
   }
+}
+
+String? _parseDetailId(dynamic value) {
+  if (value == null) return null;
+  return value.toString();
+}
+
+List<String>? _parseDetailIdList(dynamic value) {
+  if (value == null || value is! List) return null;
+  return value.map((e) => e.toString()).toList();
+}
+
+List<String>? _parseDetailStringList(dynamic value) {
+  if (value == null || value is! List) return null;
+  return value.map((e) => e.toString()).toList();
 }
 
 class Season {
