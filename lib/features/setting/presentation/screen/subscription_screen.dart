@@ -71,7 +71,7 @@ class SubscriptionScreen extends StatelessWidget {
                   SizedBox(height: 16.h),
                   CarouselSlider(
                     options: CarouselOptions(
-                      height: 180.h,
+                      height: 190.h,
                       autoPlay: false,
                       enlargeCenterPage: true,
                       viewportFraction: 0.85,
@@ -80,8 +80,9 @@ class SubscriptionScreen extends StatelessWidget {
                       initialPage: 0,
                     ),
                     items: controller.subscriptions.map((subscription) {
-                      final productId =
-                          controller.storeProductIdFor(subscription);
+                      final productId = controller.storeProductIdFor(
+                        subscription,
+                      );
 
                       return SubCard(
                         controller: controller,

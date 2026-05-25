@@ -185,16 +185,36 @@ class SubscriptionController extends GetxController {
     }
   }
 
+  /// True if the user has any active subscription (regardless of which plan).
+  bool get isUserSubscribed =>
+      profileController.profileModel.value?.isSubscribed == true;
+
   /// UI subscribed state — backend/profile only (not raw IAP restore cache).
+  /// Matches against multiple identifiers because the backend may store
+  /// packageName as store SKU, internal _id, googleProductId, or appleProductId.
   bool isProductSubscribed(String productId) {
     if (productId.isEmpty) return false;
 
     final profile = profileController.profileModel.value;
     if (profile?.isSubscribed != true) return false;
 
-    final activePackage = profile?.subscription?.packageName;
-    if (activePackage != null && activePackage.isNotEmpty) {
-      return activePackage == productId;
+    final activePackage = profile?.subscription?.packageName ?? '';
+    if (activePackage.isNotEmpty) {
+      // Direct match first (store SKU == packageName, common case)
+      if (activePackage == productId) return true;
+
+      // Broader match: walk subscriptions to find the card with this storeProductId
+      // and compare activePackage against all its known identifiers.
+      for (final sub in subscriptions) {
+        final storeId = sub.storeProductId ?? '';
+        if (storeId == productId) {
+          if (activePackage == sub.id ||
+              activePackage == (sub.googleProductId ?? '') ||
+              activePackage == (sub.appleProductId ?? '')) {
+            return true;
+          }
+        }
+      }
     }
 
     // Single-plan fallback when API omits packageName on profile.
@@ -270,6 +290,8 @@ class SubscriptionController extends GetxController {
 
   Future<void> buySubscription(String productId) async {
     if (productId.isEmpty || isPurchaseInProgress) return;
+    // Prevent re-subscribing to a plan the user is already on.
+    if (isUserSubscribed && isProductSubscribed(productId)) return;
     await subscriptionService.buySubscription(productId);
   }
 

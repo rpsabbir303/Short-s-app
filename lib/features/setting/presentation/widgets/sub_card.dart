@@ -41,7 +41,14 @@ class SubCard extends StatelessWidget {
     final productId = subController?.storeProductIdFor(subscription) ??
         subscription.storeProductId ??
         '';
-    final isSubscribed = subController?.isProductSubscribed(productId) ?? false;
+
+    // Step 1: is the user subscribed to ANY plan at all?
+    final isGloballySubscribed = subController?.isUserSubscribed ?? false;
+    // Step 2: only when globally subscribed, check if THIS card is the active plan.
+    final isSubscribed =
+        isGloballySubscribed &&
+        (subController?.isProductSubscribed(productId) ?? false);
+
     final showPurchaseLoading = subController != null &&
         (subController.isPurchaseInProgress ||
             subController.isRestoringPurchases);
