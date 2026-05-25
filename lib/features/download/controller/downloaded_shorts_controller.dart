@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:testemu/core/config/route/app_routes.dart';
 import 'package:testemu/features/download/model/downloaded_video_model.dart';
 import 'package:testemu/features/download/service/download_service.dart';
+import 'package:testemu/core/utils/app_snackbar.dart';
 
 class DownloadedShortsController extends GetxController {
   final DownloadService _downloadService = DownloadService.instance;
@@ -37,7 +38,7 @@ class DownloadedShortsController extends GetxController {
       final totalBytes = await _downloadService.getTotalStorageUsed();
       totalStorageUsed.value = _downloadService.formatStorageSize(totalBytes);
     } catch (e) {
-      Get.snackbar(
+      AppSnackBar.error(
         "Error",
         "Error loading downloads",
         snackPosition: SnackPosition.BOTTOM,
@@ -78,7 +79,7 @@ class DownloadedShortsController extends GetxController {
   /// Delete selected videos
   Future<void> deleteSelectedVideos() async {
     if (selectedVideoIds.isEmpty) {
-      Get.snackbar(
+      AppSnackBar.show(
         "No Selection",
         "No videos selected",
         snackPosition: SnackPosition.BOTTOM,
@@ -93,7 +94,7 @@ class DownloadedShortsController extends GetxController {
       );
 
       if (success) {
-        Get.snackbar(
+        AppSnackBar.success(
           "Success",
           "Videos deleted successfully",
           snackPosition: SnackPosition.BOTTOM,
@@ -102,14 +103,14 @@ class DownloadedShortsController extends GetxController {
         isSelectionMode.value = false;
         await fetchDownloadedVideos();
       } else {
-        Get.snackbar(
+        AppSnackBar.error(
           "Error",
           "Failed to delete some videos",
           snackPosition: SnackPosition.BOTTOM,
         );
       }
     } catch (e) {
-      Get.snackbar(
+      AppSnackBar.error(
         "Error",
         "Error deleting videos",
         snackPosition: SnackPosition.BOTTOM,
@@ -126,21 +127,21 @@ class DownloadedShortsController extends GetxController {
       final success = await _downloadService.deleteDownloadedVideo(videoId);
 
       if (success) {
-        Get.snackbar(
+        AppSnackBar.success(
           "Success",
           "Video deleted successfully",
           snackPosition: SnackPosition.BOTTOM,
         );
         await fetchDownloadedVideos();
       } else {
-        Get.snackbar(
+        AppSnackBar.error(
           "Error",
           "Failed to delete video",
           snackPosition: SnackPosition.BOTTOM,
         );
       }
     } catch (e) {
-      Get.snackbar(
+      AppSnackBar.error(
         "Error",
         "Error deleting video",
         snackPosition: SnackPosition.BOTTOM,
@@ -180,7 +181,7 @@ class DownloadedShortsController extends GetxController {
   /// Show delete confirmation dialog
   void showDeleteConfirmationDialog() {
     if (selectedVideoIds.isEmpty) {
-      Get.snackbar(
+      AppSnackBar.show(
         "No Selection",
         "No videos selected",
         snackPosition: SnackPosition.BOTTOM,

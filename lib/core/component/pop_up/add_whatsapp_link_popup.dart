@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:testemu/core/utils/app_snackbar.dart';
 import 'package:testemu/core/constants/app_colors.dart';
 import 'package:testemu/core/component/text/common_text.dart';
 import 'package:testemu/core/component/button/common_button.dart';
@@ -167,11 +168,9 @@ class _AddWhatsappLinkPopupState extends State<AddWhatsappLinkPopup> {
               if (widget.onDelete != null) {
                 widget.onDelete!();
               }
-              Get.snackbar(
+              AppSnackBar.success(
                 'Success',
                 'WhatsApp link deleted successfully!',
-                backgroundColor: AppColors.red,
-                colorText: AppColors.white,
                 margin: EdgeInsets.all(16.w),
                 borderRadius: 8.r,
               );

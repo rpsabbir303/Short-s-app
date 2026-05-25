@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:testemu/core/config/api/api_end_point.dart';
 import 'package:testemu/core/config/route/app_routes.dart';
-import 'package:testemu/core/constants/app_colors.dart';
 import 'package:testemu/core/services/socket/socket_all_oparations.dart';
 import 'package:testemu/core/utils/enum/enum.dart';
 import 'package:testemu/core/utils/log/app_log.dart';
@@ -18,6 +17,7 @@ import 'package:testemu/features/my_list/presenter/controller/my_list_controller
 import 'package:testemu/features/notifications/data/model/notification_model.dart';
 import 'package:testemu/features/notifications/presentation/controller/notifications_controller.dart';
 import 'package:testemu/features/profile/presentation/controller/profile_controller.dart';
+import 'package:testemu/core/utils/app_snackbar.dart';
 
 class HomeController extends GetxController {
   CategoryRepository categoryRepository = CategoryRepository.instance;
@@ -397,7 +397,7 @@ class HomeController extends GetxController {
 
   void onMovieTap(String videoId) {
     Get.toNamed(AppRoutes.videoDetail, arguments: {'videoId': videoId});
-    //Get.snackbar('Movie Selected', title, colorText: AppColors.background);
+    //AppSnackBar.show('Movie Selected', title, colorText: AppColors.background);
   }
 
   void onWatchTap(String videoUrl, {String? videoId}) {
@@ -423,10 +423,9 @@ class HomeController extends GetxController {
     result.fold(
       (l) {
         // Error occurred
-        Get.snackbar(
+        AppSnackBar.error(
           'Error',
           'Failed to update bookmark: $l',
-          colorText: AppColors.background,
         );
       },
       (r) async {
@@ -434,17 +433,15 @@ class HomeController extends GetxController {
         // First update local home bookmark state
         if (wasBookmarked) {
           bookmarkedMovies.remove(id);
-          Get.snackbar(
+          AppSnackBar.show(
             'Bookmark',
             'Removed $title from bookmarks',
-            colorText: AppColors.background,
           );
         } else {
           bookmarkedMovies.add(id);
-          Get.snackbar(
+          AppSnackBar.show(
             'Bookmark',
             'Added $title to bookmarks',
-            colorText: AppColors.background,
           );
         }
 
@@ -460,10 +457,9 @@ class HomeController extends GetxController {
   }
 
   void onRemindMeTap(String title) {
-    Get.snackbar(
+    AppSnackBar.show(
       'Reminder Set',
       'You will be notified when $title is available',
-      colorText: AppColors.background,
     );
   }
 
@@ -594,19 +590,15 @@ class HomeController extends GetxController {
         getReminders(),
       ]);
 
-      Get.snackbar(
+      AppSnackBar.success(
         'Refreshed',
         'Home data updated successfully',
-        colorText: AppColors.white,
-        backgroundColor: AppColors.red2.withValues(alpha: 0.8),
         duration: const Duration(seconds: 2),
       );
     } catch (e) {
-      Get.snackbar(
+      AppSnackBar.error(
         'Error',
         'Failed to refresh data',
-        colorText: AppColors.white,
-        backgroundColor: AppColors.red2,
       );
     }
   }

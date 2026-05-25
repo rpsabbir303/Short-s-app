@@ -1,9 +1,9 @@
 import 'package:get/get.dart';
 import 'package:testemu/core/config/route/app_routes.dart';
-import 'package:testemu/core/constants/app_colors.dart';
 import 'package:testemu/core/utils/enum/enum.dart';
 import 'package:testemu/core/utils/log/app_log.dart';
 import 'package:testemu/core/utils/log/error_log.dart';
+import 'package:testemu/core/utils/app_snackbar.dart';
 import 'package:testemu/features/my_list/model/my_list_model.dart';
 import 'package:testemu/features/my_list/repository/my_list_repository.dart';
 import 'package:testemu/features/shorts/model/recent_videos_model.dart';
@@ -53,7 +53,7 @@ class MyListController extends GetxController {
     } else if (referenceType == ReferenceType.Movie.name) {
       Get.toNamed(AppRoutes.videoDetail, arguments: {'videoId': videoId});
     } else {
-      Get.snackbar('Error', 'Invalid reference type');
+      AppSnackBar.error('Error', 'Invalid reference type');
     }
   }
 
@@ -81,20 +81,16 @@ class MyListController extends GetxController {
       // Load bookmarks and recent videos in parallel
       await Future.wait([getBookmarks(), getRecentVideos()]);
 
-      Get.snackbar(
+      AppSnackBar.success(
         'Refreshed',
         'My List updated successfully',
-        colorText: Get.theme.colorScheme.onPrimary,
-        backgroundColor: Get.theme.primaryColor.withValues(alpha: 0.8),
         duration: const Duration(seconds: 2),
       );
     } catch (e) {
       errorLog(e, source: 'My List Controller - Refresh');
-      Get.snackbar(
+      AppSnackBar.error(
         'Error',
         'Failed to refresh data',
-        colorText: Get.theme.colorScheme.onError,
-        backgroundColor: Get.theme.colorScheme.error,
       );
     }
   }
@@ -111,10 +107,9 @@ class MyListController extends GetxController {
     result.fold(
       (l) {
         // Error occurred
-        Get.snackbar(
+        AppSnackBar.error(
           'Error',
           'Failed to update bookmark: $l',
-          colorText: AppColors.background,
         );
       },
       (r) async {
@@ -122,17 +117,15 @@ class MyListController extends GetxController {
         await getBookmarks();
         if (wasBookmarked) {
           bookmarkedMovies.remove(id);
-          Get.snackbar(
+          AppSnackBar.show(
             'Bookmark',
             'Removed $title from bookmarks',
-            colorText: AppColors.background,
           );
         } else {
           bookmarkedMovies.add(id);
-          Get.snackbar(
+          AppSnackBar.show(
             'Bookmark',
             'Added $title to bookmarks',
-            colorText: AppColors.background,
           );
         }
       },

@@ -275,6 +275,7 @@ class EpisodeVideoPlayer extends StatelessWidget {
                         child: ReelButton(
                           imgPath: AppIcons.icShare,
                           text: "Share",
+                          onTap: () => controller.showShareBottomSheet(),
                         ),
                       ),
                       if (LocalStorage.isSubscribed)

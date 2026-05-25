@@ -36,4 +36,9 @@ class AppColors {
 
   static const Color redGradient1 = Color(0xFFBF3838);
   static const Color redGradient2 = Color(0xFF981C2C);
+
+  // Snackbar palette
+  static const Color persianGreen = Color(0xFF0288A6);
+  static const Color snackbarSuccess = Color(0xFF2E7D32);
+  static const Color snackbarError = Color(0xFF981C2C);
 }

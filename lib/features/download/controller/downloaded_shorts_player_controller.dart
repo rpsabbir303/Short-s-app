@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:testemu/core/services/video_progress/video_progress_service.dart';
 import 'package:testemu/features/download/model/downloaded_video_model.dart';
+import 'package:testemu/core/utils/app_snackbar.dart';
 import 'package:testemu/features/download/service/download_service.dart';
 import 'package:video_player/video_player.dart';
 
@@ -48,7 +49,7 @@ class DownloadedShortsPlayerController extends GetxController {
 
     if (videos.isEmpty) {
       Get.back();
-      Get.snackbar(
+      AppSnackBar.error(
         "Error",
         "No videos available",
         snackPosition: SnackPosition.BOTTOM,
@@ -348,7 +349,7 @@ class DownloadedShortsPlayerController extends GetxController {
       // Find the index of the video to delete
       final deleteIndex = videos.indexWhere((v) => v.videoId == videoId);
       if (deleteIndex == -1) {
-        Get.snackbar(
+        AppSnackBar.error(
           "Error",
           "Video not found",
           snackPosition: SnackPosition.BOTTOM,
@@ -365,12 +366,10 @@ class DownloadedShortsPlayerController extends GetxController {
       final success = await _downloadService.deleteDownloadedVideo(videoId);
 
       if (success) {
-        Get.snackbar(
+        AppSnackBar.success(
           "Success",
           "Video deleted successfully",
           snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.green,
-          colorText: Colors.white,
         );
 
         // Remove from current list
@@ -394,21 +393,17 @@ class DownloadedShortsPlayerController extends GetxController {
 
         update();
       } else {
-        Get.snackbar(
+        AppSnackBar.error(
           "Error",
           "Failed to delete video",
           snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.red,
-          colorText: Colors.white,
         );
       }
     } catch (e) {
-      Get.snackbar(
+      AppSnackBar.error(
         "Error",
         "Error deleting video: $e",
         snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
       );
     }
   }

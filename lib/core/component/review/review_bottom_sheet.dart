@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:testemu/core/utils/app_snackbar.dart';
 import '../../../../../core/component/text/common_text.dart';
 import '../../../../../core/component/button/common_button.dart';
 import '../../../../../core/constants/app_colors.dart';
@@ -25,32 +26,26 @@ class _ReviewBottomSheetState extends State<ReviewBottomSheet> {
 
   void _submitReview() {
     if (selectedRating == 0) {
-      Get.snackbar(
+      AppSnackBar.error(
         'Error',
         'Please select a rating',
-        backgroundColor: AppColors.red,
-        colorText: AppColors.white,
       );
       return;
     }
 
     if (reviewController.text.trim().isEmpty) {
-      Get.snackbar(
+      AppSnackBar.error(
         'Error',
         'Please write your review',
-        backgroundColor: AppColors.red,
-        colorText: AppColors.white,
       );
       return;
     }
 
     // Submit review logic here
     Get.back();
-    Get.snackbar(
+    AppSnackBar.success(
       'Success',
       'Thank you for your feedback!',
-      backgroundColor: AppColors.primaryColor,
-      colorText: AppColors.white,
     );
   }
 

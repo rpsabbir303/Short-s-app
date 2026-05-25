@@ -8,6 +8,7 @@ import 'package:testemu/core/component/image/common_image.dart';
 import 'package:testemu/core/component/text/common_text.dart';
 import 'package:testemu/core/constants/app_colors.dart';
 import 'package:testemu/core/constants/app_icons.dart';
+import 'package:testemu/core/utils/app_snackbar.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Web URL opens in-app on iOS only when `apple-app-site-association` is
@@ -191,12 +192,10 @@ class ShareBottomSheet extends StatelessWidget {
                       : '$webLink\n\ncreepyshorts://shorts/$videoId';
                   Clipboard.setData(ClipboardData(text: clipboardText));
                   Get.back();
-                  Get.snackbar(
+                  AppSnackBar.success(
                     "✓ Link Copied",
                     "Video link copied to clipboard",
                     snackPosition: SnackPosition.BOTTOM,
-                    backgroundColor: Colors.green.withOpacity(0.8),
-                    colorText: Colors.white,
                     duration: const Duration(seconds: 2),
                     margin: EdgeInsets.all(16.w),
                   );
@@ -345,12 +344,10 @@ class ShareBottomSheet extends StatelessWidget {
       // Use share_plus package for system share sheet
       await Share.share(_shareMessage(title, link, videoId), subject: title);
     } catch (e) {
-      Get.snackbar(
+      AppSnackBar.error(
         "Error",
         "Could not share the video",
         snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red.withOpacity(0.8),
-        colorText: Colors.white,
         duration: const Duration(seconds: 2),
         margin: EdgeInsets.all(16.w),
       );

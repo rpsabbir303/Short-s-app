@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:app_links/app_links.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
+import 'package:testemu/core/utils/app_snackbar.dart';
 import 'package:testemu/core/config/route/app_routes.dart';
 
 class DeepLinkService {
@@ -102,7 +103,7 @@ class DeepLinkService {
     Get.toNamed(AppRoutes.shorts, arguments: {'videoId': videoId});
 
     // Show a loading indicator or success message
-    Get.snackbar(
+    AppSnackBar.show(
       '🎬 Opening Video',
       'Loading your video...',
       duration: const Duration(seconds: 2),

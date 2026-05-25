@@ -10,7 +10,9 @@ import 'package:testemu/features/download/model/downloaded_video_model.dart';
 import 'package:testemu/features/download/service/download_service.dart';
 import 'package:testemu/features/shorts/model/season_video_details_model.dart';
 import 'package:testemu/features/shorts/repository/shorts_repository.dart';
+import 'package:testemu/core/utils/app_snackbar.dart';
 import 'package:testemu/features/shorts/widgets/episode_list_bottomsheet.dart';
+import 'package:testemu/features/shorts/widgets/share_bottom_sheet.dart';
 import 'package:video_player/video_player.dart';
 
 /// Controller for playing season/episode videos in shorts-style format
@@ -260,7 +262,7 @@ class EpisodeShortsController extends GetxController {
           final errorString = error.toString().toLowerCase();
 
           if (errorString.contains('timeout')) {
-            Get.snackbar(
+            AppSnackBar.show(
               'Slow Network',
               'Video is taking too long to load. Check your internet connection.',
               snackPosition: SnackPosition.BOTTOM,
@@ -272,13 +274,11 @@ class EpisodeShortsController extends GetxController {
               info:
                   '⚠️ Video format not recognized - URL may be invalid or inaccessible',
             );
-            Get.snackbar(
+            AppSnackBar.error(
               'Video Unavailable',
               'This video cannot be played. The file may be corrupted or unavailable.',
               snackPosition: SnackPosition.BOTTOM,
               duration: const Duration(seconds: 4),
-              backgroundColor: Colors.red.withOpacity(0.8),
-              colorText: Colors.white,
             );
           } else if (errorString.contains('buffer') ||
               errorString.contains('decoder')) {
@@ -286,7 +286,7 @@ class EpisodeShortsController extends GetxController {
               info:
                   '⚠️ Buffer/Decoder error - device may not support this video quality',
             );
-            Get.snackbar(
+            AppSnackBar.error(
               'Playback Error',
               'Your device may not support this video quality. Try another video.',
               snackPosition: SnackPosition.BOTTOM,
@@ -294,7 +294,7 @@ class EpisodeShortsController extends GetxController {
             );
           } else {
             // Generic error
-            Get.snackbar(
+            AppSnackBar.error(
               'Playback Error',
               'Unable to play this video. Please try another one.',
               snackPosition: SnackPosition.BOTTOM,
@@ -513,6 +513,22 @@ class EpisodeShortsController extends GetxController {
     Get.bottomSheet(isScrollControlled: true, const EpisodeListBottomSheet());
   }
 
+  void showShareBottomSheet() {
+    final index = currentIndex.value;
+    if (index >= 0 && index < episodeVideos.length) {
+      final videoItem = episodeVideos[index];
+
+      Get.bottomSheet(
+        isScrollControlled: true,
+        ShareBottomSheet(
+          videoId: videoItem.id,
+          title: videoItem.title,
+          thumbnailUrl: videoItem.thumbnailUrl,
+        ),
+      );
+    }
+  }
+
   void navigateToDownloadMenu() {
     Get.toNamed(AppRoutes.downloadMenu);
   }
@@ -540,7 +556,7 @@ class EpisodeShortsController extends GetxController {
 
     if (isDownloading.value) {
       printInfo(info: '⏸️ Already downloading, skipping');
-      Get.snackbar(
+      AppSnackBar.show(
         "Please Wait",
         "Another download is in progress",
         snackPosition: SnackPosition.BOTTOM,
@@ -551,7 +567,7 @@ class EpisodeShortsController extends GetxController {
     final index = currentIndex.value;
 
     if (index >= episodeVideos.length) {
-      Get.snackbar(
+      AppSnackBar.error(
         "Error",
         "Video not found",
         snackPosition: SnackPosition.BOTTOM,
@@ -564,7 +580,7 @@ class EpisodeShortsController extends GetxController {
     final videoId = videoItem.id;
 
     if (url.isEmpty) {
-      Get.snackbar(
+      AppSnackBar.error(
         "Error",
         "Download URL not available",
         snackPosition: SnackPosition.BOTTOM,
@@ -583,7 +599,7 @@ class EpisodeShortsController extends GetxController {
       printInfo(info: '✓ Already downloaded check: $isAlreadyDownloaded');
 
       if (isAlreadyDownloaded) {
-        Get.snackbar(
+        AppSnackBar.show(
           "Already Downloaded",
           "This video is already available offline",
           snackPosition: SnackPosition.BOTTOM,
@@ -601,7 +617,7 @@ class EpisodeShortsController extends GetxController {
     isDownloading.value = true;
     downloadProgress.value = 0.0;
 
-    Get.snackbar(
+    AppSnackBar.show(
       "Downloading",
       "Starting download...",
       snackPosition: SnackPosition.BOTTOM,
@@ -655,13 +671,11 @@ class EpisodeShortsController extends GetxController {
         );
 
         if (saved) {
-          Get.snackbar(
+          AppSnackBar.success(
             "✓ Downloaded",
             "Video saved successfully",
             snackPosition: SnackPosition.BOTTOM,
             duration: const Duration(seconds: 2),
-            backgroundColor: Colors.green.withOpacity(0.8),
-            colorText: Colors.white,
           );
 
           _playVideo(index);
@@ -671,12 +685,10 @@ class EpisodeShortsController extends GetxController {
       }
     } catch (e) {
       printInfo(info: 'Download error: $e');
-      Get.snackbar(
+      AppSnackBar.error(
         "Download Failed",
         "Please check your internet connection and try again",
         snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red.withOpacity(0.8),
-        colorText: Colors.white,
         duration: const Duration(seconds: 3),
       );
 
