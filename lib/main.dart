@@ -69,6 +69,6 @@ init() async {
 
   await Future.wait([
     LocalStorage.getAllPrefData(),
-    dotenv.load(fileName: ".env"),
+    dotenv.load(fileName: ".env", isOptional: true),
   ]);
 }
