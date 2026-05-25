@@ -21,6 +21,26 @@ String _shareMessage(String title, String webLink, String videoId) {
   return 'Check out this video: $title\n\n$webLink\n\nOpen in Creepy Shorts:\n$appLink';
 }
 
+/// iOS (especially iPad and iOS 26+) requires a non-empty anchor rect for the
+/// system share sheet. Capture it from the tapped widget before closing sheets.
+Rect _sharePositionOrigin(BuildContext context) {
+  final box = context.findRenderObject() as RenderBox?;
+  if (box != null && box.hasSize) {
+    final origin = box.localToGlobal(Offset.zero) & box.size;
+    if (!origin.isEmpty) {
+      return origin;
+    }
+  }
+
+  final size = MediaQuery.sizeOf(context);
+  return Rect.fromLTWH(
+    (size.width / 2) - 1,
+    (size.height / 2) - 1,
+    2,
+    2,
+  );
+}
+
 class ShareBottomSheet extends StatelessWidget {
   final String videoId;
   final String title;
@@ -141,40 +161,32 @@ class ShareBottomSheet extends StatelessWidget {
                   _ShareOptionButton(
                     iconPath: AppIcons.icFacebook,
                     label: "Facebook",
-                    onTap: () {
-                      Get.back();
-                      _shareToFacebook(webLink, title, videoId);
-                    },
+                    onTap: () =>
+                        _shareToFacebook(context, webLink, title, videoId),
                   ),
 
                   // Twitter/X
                   _ShareOptionButton(
                     icon: Icons.close, // X icon (Twitter rebranded to X)
                     label: "X",
-                    onTap: () {
-                      Get.back();
-                      _shareToTwitter(webLink, title, videoId);
-                    },
+                    onTap: () =>
+                        _shareToTwitter(context, webLink, title, videoId),
                   ),
 
                   // WhatsApp
                   _ShareOptionButton(
                     icon: Icons.chat_bubble_rounded,
                     label: "WhatsApp",
-                    onTap: () {
-                      Get.back();
-                      _shareToWhatsApp(webLink, title, videoId);
-                    },
+                    onTap: () =>
+                        _shareToWhatsApp(context, webLink, title, videoId),
                   ),
 
                   // More (System Share Sheet)
                   _ShareOptionButton(
                     icon: Icons.share_rounded,
                     label: "More",
-                    onTap: () {
-                      Get.back();
-                      _shareViaSystemSheet(webLink, title, videoId);
-                    },
+                    onTap: () =>
+                        _shareViaSystemSheet(context, webLink, title, videoId),
                   ),
                 ],
               ),
@@ -248,7 +260,14 @@ class ShareBottomSheet extends StatelessWidget {
     );
   }
 
-  void _shareToFacebook(String link, String title, String videoId) async {
+  Future<void> _shareToFacebook(
+    BuildContext context,
+    String link,
+    String title,
+    String videoId,
+  ) async {
+    final sharePositionOrigin = _sharePositionOrigin(context);
+    Get.back();
     try {
       // Try Facebook app first
       final facebookAppUrl = Uri.parse(
@@ -269,15 +288,30 @@ class ShareBottomSheet extends StatelessWidget {
         return;
       }
 
-      // If both fail, use system share sheet
-      _shareViaSystemSheet(link, title, videoId);
+      await _shareViaSystemSheetWithOrigin(
+        sharePositionOrigin,
+        link,
+        title,
+        videoId,
+      );
     } catch (e) {
-      // Last resort: use system share sheet
-      _shareViaSystemSheet(link, title, videoId);
+      await _shareViaSystemSheetWithOrigin(
+        sharePositionOrigin,
+        link,
+        title,
+        videoId,
+      );
     }
   }
 
-  void _shareToTwitter(String link, String title, String videoId) async {
+  Future<void> _shareToTwitter(
+    BuildContext context,
+    String link,
+    String title,
+    String videoId,
+  ) async {
+    final sharePositionOrigin = _sharePositionOrigin(context);
+    Get.back();
     try {
       final text = Uri.encodeComponent('Check out this video: $title');
 
@@ -300,15 +334,30 @@ class ShareBottomSheet extends StatelessWidget {
         return;
       }
 
-      // If both fail, use system share sheet
-      _shareViaSystemSheet(link, title, videoId);
+      await _shareViaSystemSheetWithOrigin(
+        sharePositionOrigin,
+        link,
+        title,
+        videoId,
+      );
     } catch (e) {
-      // Last resort: use system share sheet
-      _shareViaSystemSheet(link, title, videoId);
+      await _shareViaSystemSheetWithOrigin(
+        sharePositionOrigin,
+        link,
+        title,
+        videoId,
+      );
     }
   }
 
-  void _shareToWhatsApp(String link, String title, String videoId) async {
+  Future<void> _shareToWhatsApp(
+    BuildContext context,
+    String link,
+    String title,
+    String videoId,
+  ) async {
+    final sharePositionOrigin = _sharePositionOrigin(context);
+    Get.back();
     try {
       final text = _shareMessage(title, link, videoId);
 
@@ -331,18 +380,51 @@ class ShareBottomSheet extends StatelessWidget {
         return;
       }
 
-      // If both fail, use system share sheet
-      _shareViaSystemSheet(link, title, videoId);
+      await _shareViaSystemSheetWithOrigin(
+        sharePositionOrigin,
+        link,
+        title,
+        videoId,
+      );
     } catch (e) {
-      // Last resort: use system share sheet
-      _shareViaSystemSheet(link, title, videoId);
+      await _shareViaSystemSheetWithOrigin(
+        sharePositionOrigin,
+        link,
+        title,
+        videoId,
+      );
     }
   }
 
-  void _shareViaSystemSheet(String link, String title, String videoId) async {
+  Future<void> _shareViaSystemSheet(
+    BuildContext context,
+    String link,
+    String title,
+    String videoId,
+  ) async {
+    final sharePositionOrigin = _sharePositionOrigin(context);
+    Get.back();
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+    await _shareViaSystemSheetWithOrigin(
+      sharePositionOrigin,
+      link,
+      title,
+      videoId,
+    );
+  }
+
+  Future<void> _shareViaSystemSheetWithOrigin(
+    Rect sharePositionOrigin,
+    String link,
+    String title,
+    String videoId,
+  ) async {
     try {
-      // Use share_plus package for system share sheet
-      await Share.share(_shareMessage(title, link, videoId), subject: title);
+      await Share.share(
+        _shareMessage(title, link, videoId),
+        subject: title,
+        sharePositionOrigin: sharePositionOrigin,
+      );
     } catch (e) {
       AppSnackBar.error(
         "Error",
