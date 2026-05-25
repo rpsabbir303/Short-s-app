@@ -216,6 +216,7 @@ class AuthRepository {
           String accessToken = response.data["data"]["accessToken"];
           await LocalStorage.setString(LocalStorageKeys.token, accessToken);
           appLog("Access Token stored successfully");
+          await LocalStorage.setBool(LocalStorageKeys.isLogIn, true);
           return true;
         }
       } else if (response.statusCode == 400) {
