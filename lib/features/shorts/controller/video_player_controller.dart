@@ -12,6 +12,7 @@ class VideoPlayerController extends GetxController {
   final hasError = false.obs;
   final errorMessage = ''.obs;
   final isPlaying = false.obs;
+  bool _didPopOnEnd = false;
 
   /// When true, plays [videos] with [vplayer.VideoPlayer] (shorts-style MP4).
   /// When false, uses embedded WebView (iframe URLs).
@@ -125,6 +126,7 @@ class VideoPlayerController extends GetxController {
     await _disposeNativeController();
 
     currentIndex = index;
+    _didPopOnEnd = false;
     _retryCount = 0;
     _isInitialized = false;
     isLoading.value = true;
@@ -180,6 +182,24 @@ class VideoPlayerController extends GetxController {
     final c = _nativeController;
     if (c == null || !c.value.isInitialized) return;
     isPlaying.value = c.value.isPlaying;
+
+    // If video ends, go back automatically (requested behavior).
+    if (!_didPopOnEnd) {
+      final duration = c.value.duration;
+      final position = c.value.position;
+      final isEnded = duration != Duration.zero &&
+          position >= duration &&
+          !c.value.isPlaying;
+      if (isEnded) {
+        _didPopOnEnd = true;
+        unawaited(_saveNativeProgress());
+        if (Get.isOverlaysOpen) {
+          Get.back();
+        } else if (Get.key.currentState?.canPop() ?? false) {
+          Get.back();
+        }
+      }
+    }
   }
 
   Future<void> _disposeNativeController() async {
@@ -268,6 +288,21 @@ class VideoPlayerController extends GetxController {
     _webViewController = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(const Color(0xFF000000))
+      ..addJavaScriptChannel(
+        'VideoEnd',
+        onMessageReceived: (_) {
+          if (_didPopOnEnd) return;
+          _didPopOnEnd = true;
+          try {
+            _saveCurrentProgress();
+          } catch (_) {}
+          if (Get.isOverlaysOpen) {
+            Get.back();
+          } else if (Get.key.currentState?.canPop() ?? false) {
+            Get.back();
+          }
+        },
+      )
       ..setNavigationDelegate(
         NavigationDelegate(
           onPageStarted: (String url) {
@@ -275,6 +310,7 @@ class VideoPlayerController extends GetxController {
             isLoading.value = true;
             isPlaying.value = false;
             hasError.value = false;
+            _didPopOnEnd = false;
             _stopProgressTracking();
 
             // Start timeout timer for slow networks
@@ -295,6 +331,25 @@ class VideoPlayerController extends GetxController {
                 hasError.value = false;
                 isPlaying.value = true;
                 _isInitialized = true;
+
+                // Register ended listener once per page load.
+                try {
+                  await _webViewController!.runJavaScript('''
+                    (function() {
+                      try {
+                        var video = document.querySelector("video");
+                        if (!video) return;
+                        if (video.__getxEndedBound) return;
+                        video.__getxEndedBound = true;
+                        video.addEventListener('ended', function() {
+                          try { VideoEnd.postMessage('ended'); } catch (e) {}
+                        });
+                      } catch (e) {}
+                    })();
+                  ''');
+                } catch (e) {
+                  printInfo(info: '⚠️ Could not bind ended listener: $e');
+                }
 
                 // Load and seek to saved progress
                 await _loadAndSeekToProgress();

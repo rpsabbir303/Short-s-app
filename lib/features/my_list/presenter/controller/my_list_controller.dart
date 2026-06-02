@@ -88,10 +88,7 @@ class MyListController extends GetxController {
       );
     } catch (e) {
       errorLog(e, source: 'My List Controller - Refresh');
-      AppSnackBar.error(
-        'Error',
-        'Failed to refresh data',
-      );
+      AppSnackBar.error('Error', 'Failed to refresh data');
     }
   }
 
@@ -107,26 +104,18 @@ class MyListController extends GetxController {
     result.fold(
       (l) {
         // Error occurred
-        AppSnackBar.error(
-          'Error',
-          'Failed to update bookmark: $l',
-        );
+        AppSnackBar.error('Error', 'Failed to update bookmark: $l');
       },
       (r) async {
         // Success - toggle completed
         await getBookmarks();
         if (wasBookmarked) {
           bookmarkedMovies.remove(id);
-          AppSnackBar.show(
-            'Bookmark',
-            'Removed $title from bookmarks',
-          );
+          AppSnackBar.show('Removed', 'Removed from Collection');
         } else {
           bookmarkedMovies.add(id);
-          AppSnackBar.show(
-            'Bookmark',
-            'Added $title to bookmarks',
-          );
+          // AppSnackBar.show('Bookmark', 'Added $title to bookmarks');
+          AppSnackBar.show('Removed', 'Removed from Collection');
         }
       },
     );

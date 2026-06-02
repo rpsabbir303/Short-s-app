@@ -365,7 +365,7 @@ class VideoDetailScreen extends StatelessWidget {
                   }),
                   SizedBox(height: 20.h),
                   CommonText(
-                    text: "You could like",
+                    text: "Recommended Series",
                     fontSize: 20.sp,
                     fontWeight: FontWeight.w700,
                     color: AppColors.white,

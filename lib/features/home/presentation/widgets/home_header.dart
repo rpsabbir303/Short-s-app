@@ -29,7 +29,7 @@ class HomeHeader extends StatelessWidget {
               children: [
                 Obx(
                   () => Text(
-                    'Good Evening, ${controller.profileController.profileModel.value?.name ?? 'Guest'} ',
+                    'Welcome Back, ${controller.profileController.profileModel.value?.name ?? 'Guest'} ',
                     style: TextStyle(
                       color: AppColors.white.withValues(alpha: 0.8),
                       fontSize: 20.sp,

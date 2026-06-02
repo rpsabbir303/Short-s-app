@@ -175,7 +175,7 @@ class ShareBottomSheet extends StatelessWidget {
 
                   // WhatsApp
                   _ShareOptionButton(
-                    icon: Icons.chat_bubble_rounded,
+                    iconPath: AppIcons.whatsApp,
                     label: "WhatsApp",
                     onTap: () =>
                         _shareToWhatsApp(context, webLink, title, videoId),

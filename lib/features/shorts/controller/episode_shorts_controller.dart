@@ -34,6 +34,9 @@ class EpisodeShortsController extends GetxController {
   // Timer for periodic progress saving
   Timer? _progressSaveTimer;
 
+  // Guard to avoid triggering auto-advance multiple times
+  int? _lastAutoAdvancedIndex;
+
   // Video list - populated from episodes
   List<String> get videos {
     return episodeVideos
@@ -143,6 +146,7 @@ class EpisodeShortsController extends GetxController {
 
     // Update current index
     currentIndex.value = index;
+    _lastAutoAdvancedIndex = null;
 
     // Manage resources - keep only current controller
     await _manageControllerResources(index);
@@ -307,15 +311,31 @@ class EpisodeShortsController extends GetxController {
     controller.addListener(() {
       if (controller.value.position >= controller.value.duration &&
           controller.value.duration.inMilliseconds > 0) {
-        // Video completed, clear saved progress and restart
+        // Video completed
+        if (currentIndex.value != index) return;
+        if (_lastAutoAdvancedIndex == index) return;
+        _lastAutoAdvancedIndex = index;
+
+        // Clear saved progress for the completed video
         final videoId = _getVideoIdAtIndex(index);
         if (videoId != null) {
           progressService.clearProgress(videoId);
         }
-        controller.seekTo(Duration.zero);
-        if (currentIndex.value == index) {
-          controller.play();
+
+        final nextIndex = index + 1;
+
+        // Auto-advance to next episode (scroll PageView)
+        if (pageController.hasClients && nextIndex < videos.length) {
+          pageController.nextPage(
+            duration: const Duration(milliseconds: 320),
+            curve: Curves.easeOutCubic,
+          );
+          return;
         }
+
+        // If last episode, restart the same video
+        controller.seekTo(Duration.zero);
+        controller.play();
       }
     });
   }
@@ -324,7 +344,7 @@ class EpisodeShortsController extends GetxController {
     final controller = _videoControllers[index];
     if (controller != null && controller.value.isInitialized) {
       controller.play();
-      controller.setLooping(true);
+      controller.setLooping(false);
       _playingStates[index] = true;
       update();
 

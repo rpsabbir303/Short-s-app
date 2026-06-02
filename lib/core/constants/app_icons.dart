@@ -33,4 +33,5 @@ class AppIcons {
   // Social Media Icons
   static const String icFacebook = "$baseurl/facebook.svg";
   static const String icGoogle = "$baseurl/google.svg";
+  static const String whatsApp = "$baseurl/watsapp.svg";
 }
