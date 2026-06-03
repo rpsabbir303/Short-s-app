@@ -8,6 +8,7 @@ import 'package:mime/mime.dart';
 import '../../../core/config/api/api_end_point.dart';
 import '../../../core/config/route/app_routes.dart';
 import '../../constants/app_string.dart';
+import '../../utils/app_utils.dart';
 import '../../utils/log/api_log.dart';
 import '../storage/storage_services.dart';
 import 'api_response_model.dart';
@@ -180,6 +181,11 @@ class ApiService {
     if (response.statusCode == 201) {
       return ApiResponseModel(200, response.data);
     }
+    if (_clientErrorStatusCodes.contains(response.statusCode)) {
+      final mapData = _toResponseMap(response.data);
+      _showClientErrorIfNeeded(response.statusCode, mapData);
+      return ApiResponseModel(response.statusCode, mapData);
+    }
     return ApiResponseModel(response.statusCode, response.data);
   }
 
@@ -208,10 +214,10 @@ class ApiService {
         return ApiResponseModel(408, {"message": AppString.requestTimeOut});
 
       case DioExceptionType.badResponse:
-        return ApiResponseModel(
-          error.response?.statusCode,
-          error.response?.data,
-        );
+        final statusCode = error.response?.statusCode;
+        final mapData = _toResponseMap(error.response?.data);
+        _showClientErrorIfNeeded(statusCode, mapData);
+        return ApiResponseModel(statusCode, mapData);
 
       case DioExceptionType.connectionError:
         _navigateToNoInternet();
@@ -237,6 +243,30 @@ class ApiService {
         }
         return ApiResponseModel(400, {});
     }
+  }
+
+  static const Set<int> _clientErrorStatusCodes = {400, 409};
+
+  Map<String, dynamic>? _toResponseMap(dynamic data) {
+    if (data is Map<String, dynamic>) return data;
+    if (data is Map) return Map<String, dynamic>.from(data);
+    return null;
+  }
+
+  void _showClientErrorIfNeeded(int? statusCode, Map<String, dynamic>? data) {
+    if (statusCode == null || !_clientErrorStatusCodes.contains(statusCode)) {
+      return;
+    }
+    final context = getx.Get.context;
+    if (context == null) return;
+
+    final message =
+        data?['message']?.toString() ?? AppString.someThingWrong;
+    Utils.errorSnackBar(
+      context,
+      message,
+      AppString.someThingWrong,
+    );
   }
 
   /// Navigate to No Internet Screen

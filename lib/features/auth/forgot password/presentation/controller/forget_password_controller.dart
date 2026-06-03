@@ -28,6 +28,11 @@ class ForgetPasswordController extends GetxController {
   /// Forget Password Api Call
 
   Future<void> forgotPasswordRepo() async {
+    if (emailController.text.isEmpty) {
+      Utils.errorSnackBar(Get.context!, "Error", "Please enter email");
+      return;
+    }
+
     isLoadingEmail.value = true;
     final response = await authRepository.forgetPassword(
       email: emailController.text,
@@ -40,8 +45,6 @@ class ForgetPasswordController extends GetxController {
           'type': 2, // 2 for forgot password
         },
       );
-    } else {
-      Utils.errorSnackBar(Get.context!, "Error", "Email Not Sent");
     }
     isLoadingEmail.value = false;
   }
