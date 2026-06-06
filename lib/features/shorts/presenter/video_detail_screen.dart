@@ -365,7 +365,7 @@ class VideoDetailScreen extends StatelessWidget {
                   }),
                   SizedBox(height: 20.h),
                   CommonText(
-                    text: "Recommended Series",
+                    text: "You could like",
                     fontSize: 20.sp,
                     fontWeight: FontWeight.w700,
                     color: AppColors.white,
@@ -404,6 +404,7 @@ class VideoDetailScreen extends StatelessWidget {
                           final video = recentItem
                               .videoId!; // Safe because we filter nulls in controller
                           return MovieCard(
+                            isBadgeVisible: false,
                             title: video.title,
                             imageUrl: video.thumbnailUrl,
                             badge: "Episode ${video.episodeNumber}",
