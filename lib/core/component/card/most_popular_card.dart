@@ -80,37 +80,37 @@ class MostPopularCard extends StatelessWidget {
                 ),
               ),
             ),
-            Positioned(
-              bottom: 0.h,
-              left: -4.w,
-              child: Container(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.black.withValues(alpha: 0.3),
-                      blurRadius: 4,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: Center(
-                  child: Text(
-                    ranking.toString(),
-                    style: TextStyle(
-                      fontSize: 100.sp,
-                      fontWeight: FontWeight.w900,
+            // Positioned(
+            //   bottom: 0.h,
+            //   left: -4.w,
+            //   child: Container(
+            //     decoration: BoxDecoration(
+            //       shape: BoxShape.circle,
+            //       boxShadow: [
+            //         BoxShadow(
+            //           color: AppColors.black.withValues(alpha: 0.3),
+            //           blurRadius: 4,
+            //           offset: const Offset(0, 2),
+            //         ),
+            //       ],
+            //     ),
+            //     child: Center(
+            //       child: Text(
+            //         ranking.toString(),
+            //         style: TextStyle(
+            //           fontSize: 100.sp,
+            //           fontWeight: FontWeight.w900,
 
-                      foreground: Paint()
-                        ..style = PaintingStyle.stroke
-                        ..strokeWidth =
-                            1 // Border এর width
-                        ..color = AppColors.white, // Border color white
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            //           foreground: Paint()
+            //             ..style = PaintingStyle.stroke
+            //             ..strokeWidth =
+            //                 1 // Border এর width
+            //             ..color = AppColors.white, // Border color white
+            //         ),
+            //       ),
+            //     ),
+            //   ),
+            // ),
           ],
         ),
       ),
