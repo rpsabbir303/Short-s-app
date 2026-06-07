@@ -28,7 +28,7 @@ class MyApp extends StatelessWidget {
         theme: themeData,
         transitionDuration: const Duration(
           milliseconds: 200,
-        ), // Reduced from 300ms
+        ),
         initialRoute: AppRoutes.splash,
         // initialRoute: AppRoutes.verifyEmail,
         getPages: AppRoutes.routes,
