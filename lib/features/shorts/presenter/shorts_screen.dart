@@ -88,6 +88,7 @@ class ShortsFeedScreen extends StatelessWidget {
                         canClose: controller.canCloseAd,
                         isLoading: controller.isAdLoading,
                         videoUrl: controller.adVideoUrl,
+                        adMetadata: controller.currentAd.value?.metadata,
                         onVideoFinished: controller.onAdVideoFinished,
                         onClose: controller.dismissAd,
                       )
