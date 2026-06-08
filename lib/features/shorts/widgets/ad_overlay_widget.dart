@@ -1,7 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:testemu/core/component/text/common_text.dart';
 import 'package:testemu/core/constants/app_colors.dart';
+import 'package:testemu/features/shorts/model/ad_model.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
 
 class AdOverlayWidget extends StatefulWidget {
@@ -10,6 +15,7 @@ class AdOverlayWidget extends StatefulWidget {
   final RxBool canClose;
   final RxBool isLoading;
   final RxString videoUrl;
+  final AdMetadata? adMetadata;
 
   const AdOverlayWidget({
     super.key,
@@ -18,6 +24,7 @@ class AdOverlayWidget extends StatefulWidget {
     required this.canClose,
     required this.isLoading,
     required this.videoUrl,
+    this.adMetadata,
   });
 
   @override
@@ -25,10 +32,14 @@ class AdOverlayWidget extends StatefulWidget {
 }
 
 class _AdOverlayWidgetState extends State<AdOverlayWidget> {
+  static const int _skipDelaySeconds = 10;
+
   VideoPlayerController? _controller;
   bool _isVideoInitialized = false;
   bool _hasError = false;
   bool _isInitializing = false;
+  Timer? _skipTimer;
+  int _skipCountdown = _skipDelaySeconds;
 
   @override
   void initState() {
@@ -68,6 +79,7 @@ class _AdOverlayWidgetState extends State<AdOverlayWidget> {
 
       controller.addListener(_onVideoUpdate);
       controller.play();
+      _startSkipTimer();
 
       setState(() {
         _isVideoInitialized = true;
@@ -100,11 +112,39 @@ class _AdOverlayWidgetState extends State<AdOverlayWidget> {
         position.inMilliseconds >= duration.inMilliseconds - 200) {
       c.removeListener(_onVideoUpdate);
       c.pause();
-      widget.onVideoFinished();
     }
   }
 
+  void _startSkipTimer() {
+    _cancelSkipTimer();
+    _skipCountdown = _skipDelaySeconds;
+
+    _skipTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+
+      setState(() {
+        _skipCountdown--;
+      });
+
+      if (_skipCountdown <= 0) {
+        timer.cancel();
+        _skipTimer = null;
+        widget.onVideoFinished();
+      }
+    });
+  }
+
+  void _cancelSkipTimer() {
+    _skipTimer?.cancel();
+    _skipTimer = null;
+    _skipCountdown = _skipDelaySeconds;
+  }
+
   Future<void> _disposeController() async {
+    _cancelSkipTimer();
     final old = _controller;
     _controller = null;
     if (old != null) {
@@ -122,8 +162,21 @@ class _AdOverlayWidgetState extends State<AdOverlayWidget> {
     }
   }
 
+  Future<void> _openAdLink() async {
+    final link = widget.adMetadata?.link.trim() ?? '';
+    if (link.isEmpty) return;
+
+    final uri = Uri.tryParse(link);
+    if (uri == null) return;
+
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
+  }
+
   @override
   void dispose() {
+    _cancelSkipTimer();
     final c = _controller;
     _controller = null;
     if (c != null) {
@@ -135,12 +188,16 @@ class _AdOverlayWidgetState extends State<AdOverlayWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final metadata = widget.adMetadata;
+    final hasMetadata =
+        metadata != null &&
+        (metadata.title.isNotEmpty || metadata.description.isNotEmpty);
+
     return Material(
       color: Colors.black,
       child: SizedBox.expand(
         child: Stack(
           children: [
-            // Video / Loading / Error content
             Center(
               child: Obx(() {
                 if (widget.isLoading.value || !_isVideoInitialized) {
@@ -153,7 +210,27 @@ class _AdOverlayWidgetState extends State<AdOverlayWidget> {
               }),
             ),
 
-            // "Ad" badge top-left
+            if (hasMetadata && _isVideoInitialized && !_hasError)
+              Positioned(
+                bottom: 0,
+                left: 0,
+                right: 0,
+                child: Container(
+                  height: 220.h,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.bottomCenter,
+                      end: Alignment.topCenter,
+                      colors: [
+                        Colors.black.withValues(alpha: .85),
+                        Colors.black.withValues(alpha: .5),
+                        Colors.transparent,
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+
             Positioned(
               top: MediaQuery.of(context).padding.top + 12,
               left: 16,
@@ -177,7 +254,6 @@ class _AdOverlayWidgetState extends State<AdOverlayWidget> {
               ),
             ),
 
-            // Countdown / Close button top-right
             Positioned(
               top: MediaQuery.of(context).padding.top + 12,
               right: 16,
@@ -192,7 +268,68 @@ class _AdOverlayWidgetState extends State<AdOverlayWidget> {
               }),
             ),
 
-            // Video progress bar at bottom
+            if (hasMetadata && _isVideoInitialized && !_hasError)
+              Positioned(
+                bottom: 24.h,
+                left: 20.w,
+                right: 20.w,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (metadata.title.isNotEmpty)
+                            CommonText(
+                              text: metadata.title,
+                              fontSize: 12.sp,
+                              fontWeight: FontWeight.w400,
+                              color: AppColors.white.withValues(alpha: .8),
+                              textAlign: TextAlign.start,
+                              maxLines: 1,
+                            ),
+                          if (metadata.description.isNotEmpty) ...[
+                            SizedBox(height: 4.h),
+                            CommonText(
+                              text: metadata.description,
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.white,
+                              textAlign: TextAlign.start,
+                              maxLines: 2,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    if (metadata.hasLink) ...[
+                      SizedBox(width: 12.w),
+                      GestureDetector(
+                        onTap: _openAdLink,
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 20.w,
+                            vertical: 10.h,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.red2,
+                            borderRadius: BorderRadius.circular(24.r),
+                          ),
+                          child: CommonText(
+                            text: 'Learn More',
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.white,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+
             if (_isVideoInitialized && _controller != null)
               Positioned(
                 bottom: 0,
@@ -274,27 +411,20 @@ class _AdOverlayWidgetState extends State<AdOverlayWidget> {
   }
 
   Widget _buildCountdown() {
-    return ValueListenableBuilder<VideoPlayerValue>(
-      valueListenable: _controller!,
-      builder: (context, value, _) {
-        final remaining = value.duration - value.position;
-        final secs = remaining.inSeconds.clamp(0, 9999);
-        return Container(
-          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-          decoration: BoxDecoration(
-            color: AppColors.black.withValues(alpha: .5),
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Text(
-            'Skip in ${secs}s',
-            style: TextStyle(
-              color: AppColors.white.withValues(alpha: .8),
-              fontSize: 12.sp,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        );
-      },
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+      decoration: BoxDecoration(
+        color: AppColors.black.withValues(alpha: .5),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Text(
+        'Skip in ${_skipCountdown.clamp(0, _skipDelaySeconds)}s',
+        style: TextStyle(
+          color: AppColors.white.withValues(alpha: .8),
+          fontSize: 12.sp,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
     );
   }
 

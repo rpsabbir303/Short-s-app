@@ -10,6 +10,7 @@ import 'package:testemu/core/services/storage/storage_services.dart';
 import 'package:testemu/core/services/video_progress/video_progress_service.dart';
 import 'package:testemu/features/download/model/downloaded_video_model.dart';
 import 'package:testemu/features/download/service/download_service.dart';
+import 'package:testemu/features/shorts/model/ad_model.dart';
 import 'package:testemu/features/shorts/model/shorts_video_model.dart';
 import 'package:testemu/features/shorts/repository/shorts_repository.dart';
 import 'package:testemu/features/shorts/widgets/episod_list_bottomsheet.dart';
@@ -88,6 +89,7 @@ class ShortsScontroller extends GetxController {
   RxBool canCloseAd = false.obs;
   RxBool isAdLoading = false.obs;
   RxString adVideoUrl = ''.obs;
+  Rxn<AdData> currentAd = Rxn<AdData>();
 
   bool get isUserSubscribed => LocalStorage.isSubscribed;
 
@@ -263,14 +265,15 @@ class ShortsScontroller extends GetxController {
     canCloseAd.value = false;
     isAdLoading.value = true;
     adVideoUrl.value = '';
+    currentAd.value = null;
     _pauseVideo(currentIndex.value);
 
     try {
       final adData = await repository.getRandomAd();
       if (adData != null && adData.downloadUrls.isNotEmpty) {
+        currentAd.value = adData;
         adVideoUrl.value = adData.downloadUrls;
       } else {
-        // No ad available, dismiss immediately
         dismissAd();
       }
     } catch (e) {
@@ -290,6 +293,7 @@ class ShortsScontroller extends GetxController {
     canCloseAd.value = false;
     isAdLoading.value = false;
     adVideoUrl.value = '';
+    currentAd.value = null;
     adScrollCounter.value = 0;
 
     _resumeAfterAd();

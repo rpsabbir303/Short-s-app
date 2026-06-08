@@ -11,6 +11,7 @@ import 'package:testemu/features/home/presentation/screen/home_screen.dart';
 import 'package:testemu/features/my_list/presenter/screen/my_list_scree.dart';
 import 'package:testemu/features/navigation_bar/presentation/controller/navigation_screen_controller.dart';
 import 'package:testemu/features/profile/presentation/screen/profile_screen.dart';
+import 'package:testemu/features/shorts/controller/shorts_controller.dart';
 import 'package:testemu/features/shorts/presenter/shorts_screen.dart';
 
 class NavigationScreen extends StatelessWidget {
@@ -55,57 +56,63 @@ class NavigationScreen extends StatelessWidget {
                   );
                 }),
 
-                /// Bottom Navigation
-                Positioned(
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  child: RepaintBoundary(
-                    child: ClipRRect(
-                      borderRadius: _bottomBarBorderRadius,
-                      child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                        child: Container(
-                          padding: EdgeInsets.only(top: 12.h, bottom: 16.h),
-                          decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.35),
-                            borderRadius: _bottomBarBorderRadius,
-                            border: Border(
-                              top: BorderSide(
-                                color: Colors.white.withValues(alpha: 0.2),
-                              ),
-                            ),
+                /// Bottom Navigation — hidden during ad overlay
+                Obx(() {
+                  final hideNav =
+                      Get.isRegistered<ShortsScontroller>() &&
+                      Get.find<ShortsScontroller>().showAdOverlay.value;
 
-                            // Only top shadow/glow
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.25),
-                                blurRadius: 12,
-                                offset: const Offset(0, -2),
-                              ),
-                            ],
-                          ),
-                          child: Obx(() {
-                            final selectedIndex =
-                                controller.selectedIndex.value;
+                  if (hideNav) return const SizedBox.shrink();
 
-                            return Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceAround,
-                              children: List.generate(
-                                4,
-                                (index) => _NavigationItem(
-                                  index: index,
-                                  isSelected: selectedIndex == index,
-                                  onTap: controller.changeIndex,
+                  return Positioned(
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                    child: RepaintBoundary(
+                      child: ClipRRect(
+                        borderRadius: _bottomBarBorderRadius,
+                        child: BackdropFilter(
+                          filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+                          child: Container(
+                            padding: EdgeInsets.only(top: 12.h, bottom: 16.h),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.35),
+                              borderRadius: _bottomBarBorderRadius,
+                              border: Border(
+                                top: BorderSide(
+                                  color: Colors.white.withValues(alpha: 0.2),
                                 ),
                               ),
-                            );
-                          }),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.25),
+                                  blurRadius: 12,
+                                  offset: const Offset(0, -2),
+                                ),
+                              ],
+                            ),
+                            child: Obx(() {
+                              final selectedIndex =
+                                  controller.selectedIndex.value;
+
+                              return Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                children: List.generate(
+                                  4,
+                                  (index) => _NavigationItem(
+                                    index: index,
+                                    isSelected: selectedIndex == index,
+                                    onTap: controller.changeIndex,
+                                  ),
+                                ),
+                              );
+                            }),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ),
+                  );
+                }),
               ],
             ),
           ),
