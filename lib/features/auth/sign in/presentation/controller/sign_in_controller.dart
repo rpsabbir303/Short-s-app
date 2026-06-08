@@ -53,10 +53,9 @@ class SignInController extends GetxController {
       if (success == null) {
         Utils.errorSnackBar(
           Get.context!,
-          "Login Failed",
-          "Login",
+          "Google Sign In Failed",
+          "Google Sign In",
         );
-
         return;
       }
       await googleLogin(success.firebaseIdToken);
@@ -64,7 +63,7 @@ class SignInController extends GetxController {
       Utils.errorSnackBar(
         Get.context!,
         "Login failed. Please try again",
-        "Login",
+        "Google Sign In",
       );
     } finally {
       isGoogleLoading.value = false;
@@ -80,8 +79,8 @@ class SignInController extends GetxController {
       if (success == null) {
         Utils.errorSnackBar(
           Get.context!,
-          "Login Failed",
-          "Login",
+          "Apple Sign In Failed",
+          "Apple Sign In",
         );
         return;
       }
@@ -89,7 +88,7 @@ class SignInController extends GetxController {
     } catch (e) {
       Utils.errorSnackBar(
         Get.context!,
-        "Login failed. Please try again",
+        "Apple Sign In Failed",
         "Apple Sign In",
       );
     } finally {

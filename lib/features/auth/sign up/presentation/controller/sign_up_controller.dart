@@ -101,7 +101,7 @@ class SignUpController extends GetxController {
     } catch (e) {
       Utils.errorSnackBar(
         Get.context!,
-        "Login failed. Please try again",
+        "Apple Sign In Failed",
         "Apple Sign In",
       );
     } finally {
@@ -164,8 +164,6 @@ class SignUpController extends GetxController {
           "type": 1, // 1 for sign up
         },
       );
-    } else {
-      Utils.errorSnackBar(Get.context!, "Something went wrong", "Sign Up");
     }
     isLoading.value = false;
   }

@@ -27,19 +27,37 @@ class EpisodSelectBtn extends StatelessWidget {
           isRunning
               ? Container(
                   decoration: BoxDecoration(
-                    color: AppColors.buttonColor2.withValues(alpha: 0.5),
+                    color: isLock
+                        ? AppColors.buttonColor2.withValues(alpha: 0.5)
+                        : Colors.black.withValues(alpha: 0.6),
                     borderRadius: BorderRadius.circular(6.r),
                     border: Border.all(
                       color: AppColors.white.withValues(alpha: 0.5),
                     ),
                   ),
                   alignment: Alignment.center,
-                  child: Icon(
-                    Icons.waves,
-                    size: 18.w,
-                    color: AppColors.activeTrackColor,
+                  child: CommonText(
+                    text: text ?? "no text",
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w500,
+                    color: isLock ? AppColors.white : AppColors.white,
                   ),
                 )
+              // ? Container(
+              //     decoration: BoxDecoration(
+              //       color: AppColors.buttonColor2.withValues(alpha: 0.5),
+              //       borderRadius: BorderRadius.circular(6.r),
+              //       border: Border.all(
+              //         color: AppColors.white.withValues(alpha: 0.5),
+              //       ),
+              //     ),
+              //     alignment: Alignment.center,
+              //     child: Icon(
+              //       Icons.waves,
+              //       size: 18.w,
+              //       color: AppColors.activeTrackColor,
+              //     ),
+              //   )
               : Container(
                   decoration: BoxDecoration(
                     color: isLock
@@ -53,7 +71,7 @@ class EpisodSelectBtn extends StatelessWidget {
                   alignment: Alignment.center,
                   child: CommonText(
                     text: text ?? "no text",
-                    fontSize: 12.sp,
+                    fontSize: 14.sp,
                     fontWeight: FontWeight.w500,
                     color: isLock ? AppColors.white : AppColors.white,
                   ),

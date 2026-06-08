@@ -404,6 +404,7 @@ class VideoDetailScreen extends StatelessWidget {
                           final video = recentItem
                               .videoId!; // Safe because we filter nulls in controller
                           return MovieCard(
+                            isBadgeVisible: false,
                             title: video.title,
                             imageUrl: video.thumbnailUrl,
                             badge: "Episode ${video.episodeNumber}",

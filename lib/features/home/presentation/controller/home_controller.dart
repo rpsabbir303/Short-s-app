@@ -321,9 +321,7 @@ class HomeController extends GetxController {
   String? get libraryCategoryId {
     try {
       return categories
-          .firstWhere(
-            (cat) => cat.name.trim().toLowerCase() == 'library',
-          )
+          .firstWhere((cat) => cat.name.trim().toLowerCase() == 'library')
           .id;
     } catch (_) {
       return null;
@@ -402,10 +400,13 @@ class HomeController extends GetxController {
 
   void onWatchTap(String videoUrl, {String? videoId}) {
     appLog('onWatchTap: $videoUrl (videoId: $videoId)');
-    Get.toNamed(AppRoutes.videoPlayer, arguments: {
-      'videoUrl': videoUrl,
-      if (videoId != null && videoId.isNotEmpty) 'videoId': videoId,
-    });
+    Get.toNamed(
+      AppRoutes.videoPlayer,
+      arguments: {
+        'videoUrl': videoUrl,
+        if (videoId != null && videoId.isNotEmpty) 'videoId': videoId,
+      },
+    );
   }
 
   Future<void> onBookmarkTap(
@@ -423,26 +424,22 @@ class HomeController extends GetxController {
     result.fold(
       (l) {
         // Error occurred
-        AppSnackBar.error(
-          'Error',
-          'Failed to update bookmark: $l',
-        );
+        AppSnackBar.error('Error', 'Failed to update bookmark: $l');
       },
       (r) async {
         // ✅ Success - toggle completed
         // First update local home bookmark state
         if (wasBookmarked) {
           bookmarkedMovies.remove(id);
-          AppSnackBar.show(
-            'Bookmark',
-            'Removed $title from bookmarks',
-          );
+          AppSnackBar.show('Removed', 'Removed from Collection');
+          // AppSnackBar.show(
+          //   'Bookmark',
+          //   'Removed $title from bookmarks',
+          // );
         } else {
           bookmarkedMovies.add(id);
-          AppSnackBar.show(
-            'Bookmark',
-            'Added $title to bookmarks',
-          );
+
+          AppSnackBar.show('Added', 'Added to Collection.');
         }
 
         // ✅ Also refresh global My List bookmarks so "My Collection"
@@ -596,10 +593,7 @@ class HomeController extends GetxController {
         duration: const Duration(seconds: 2),
       );
     } catch (e) {
-      AppSnackBar.error(
-        'Error',
-        'Failed to refresh data',
-      );
+      AppSnackBar.error('Error', 'Failed to refresh data');
     }
   }
 

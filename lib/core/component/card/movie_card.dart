@@ -13,6 +13,7 @@ class MovieCard extends StatelessWidget {
   final String? date;
   final bool isRemindMe;
   final bool isBookmarked;
+  final bool isBadgeVisible;
   final VoidCallback? onBookmarkTap;
   const MovieCard({
     super.key,
@@ -23,6 +24,7 @@ class MovieCard extends StatelessWidget {
     this.width,
     this.height,
     this.date,
+    this.isBadgeVisible = true,
     this.isRemindMe = false,
     this.isBookmarked = false,
     this.onBookmarkTap,
@@ -81,7 +83,7 @@ class MovieCard extends StatelessWidget {
                     ),
 
                     // Badge at top right (if provided)
-                    if (badge != null)
+                    if (badge != null && isBadgeVisible)
                       Positioned(
                         top: 0.h,
                         right: 0.w,

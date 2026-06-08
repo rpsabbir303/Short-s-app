@@ -49,26 +49,12 @@ class AuthRepository {
         appLog("Access Token stored successfully");
 
         return true;
-      } else if (response.statusCode == 400) {
-        Utils.errorSnackBar(
-          Get.context!,
-          "${response.data["message"] ?? "Something was wrong"}",
-          "Login",
-        );
       } else {
-        // Handle the error if the response or data is null
         appLog("Error: Access Token not found!", source: "Login Response");
       }
 
       return false;
-    } on DioException catch (error) {
-      if (error.response?.data["message"].runtimeType != null) {
-        Utils.errorSnackBar(
-          Get.context!,
-          "${error.response?.data["message"] ?? "Something went wrong"}",
-          "Login",
-        );
-      }
+    } on DioException catch (_) {
       return false;
     } catch (e) {
       errorLog(e, source: "Login");
@@ -92,26 +78,12 @@ class AuthRepository {
         appLog("Access Token stored successfully");
 
         return true;
-      } else if (response.statusCode == 400) {
-        Utils.errorSnackBar(
-          Get.context!,
-          "${response.data["message"] ?? "Something was wrong"}",
-          "Login",
-        );
       } else {
-        // Handle the error if the response or data is null
         appLog("Error: Access Token not found!", source: "Login Response");
       }
 
       return false;
-    } on DioException catch (error) {
-      if (error.response?.data["message"].runtimeType != null) {
-        Utils.errorSnackBar(
-          Get.context!,
-          "${error.response?.data["message"] ?? "Something went wrong"}",
-          "Login",
-        );
-      }
+    } on DioException catch (_) {
       return false;
     } catch (e) {
       errorLog(e, source: "Login");
@@ -129,13 +101,8 @@ class AuthRepository {
       if (response.statusCode == 200) {
         return true;
       }
-      if (response.statusCode == 400) {
-        Utils.errorSnackBar(
-          Get.context!,
-          "${response.data["message"] ?? "Something went wrong"}",
-          "Resend Otp",
-        );
-      }
+    } on DioException catch (_) {
+      return false;
     } catch (e) {
       errorLog(e, source: "ResendOtp");
     }
@@ -152,13 +119,8 @@ class AuthRepository {
       if (response.statusCode == 200) {
         return true;
       }
-      if (response.statusCode == 400) {
-        Utils.errorSnackBar(
-          Get.context!,
-          "${response.data["message"] ?? "Something went wrong"}",
-          "Resend Otp",
-        );
-      }
+    } on DioException catch (_) {
+      return false;
     } catch (e) {
       errorLog(e, source: "ResendOtp");
     }
@@ -187,14 +149,7 @@ class AuthRepository {
       } else {
         return false;
       }
-    } on DioException catch (error) {
-      if (error.response?.data["message"].runtimeType != null) {
-        Utils.errorSnackBar(
-          Get.context!,
-          "${error.response?.data["message"] ?? "Something was wrong"}",
-          "Sign Up",
-        );
-      }
+    } on DioException catch (_) {
       return false;
     } catch (e) {
       errorLog(e, source: "Sign Up");
@@ -219,13 +174,7 @@ class AuthRepository {
           await LocalStorage.setBool(LocalStorageKeys.isLogIn, true);
           return true;
         }
-      } else if (response.statusCode == 400) {
-        Utils.errorSnackBar(
-          Get.context!,
-          "${response.data["message"] ?? "Something was wrong"}",
-          "Verify Email",
-        );
-      } else {
+      } else if (response.statusCode != 400 && response.statusCode != 409) {
         Utils.errorSnackBar(
           Get.context!,
           "${response.data["message"] ?? "Something was wrong"}",
@@ -233,6 +182,8 @@ class AuthRepository {
         );
       }
 
+      return false;
+    } on DioException catch (_) {
       return false;
     } catch (e) {
       errorLog(e, source: "Verify Email");
@@ -264,23 +215,9 @@ class AuthRepository {
         );
         return true;
       }
-      if (response.statusCode == 400) {
-        Utils.errorSnackBar(
-          Get.context!,
-          "${response.data["message"] ?? "Something was wrong"}",
-          "Reset Password",
-        );
-      }
 
       return false;
-    } on DioException catch (error) {
-      if (error.response?.data["message"].runtimeType != Null) {
-        Utils.errorSnackBar(
-          Get.context!,
-          "${error.response?.data["message"] ?? "Something was wrong"}",
-          "Reset Password",
-        );
-      }
+    } on DioException catch (_) {
       return false;
     } catch (e) {
       errorLog(e, source: "resetPassword");
