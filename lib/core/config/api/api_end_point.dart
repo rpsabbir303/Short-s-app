@@ -86,6 +86,12 @@ class ApiEndPoint {
 
   final String subscription = "/package/users-package";
 
+  final String deleteAll = "/notification/clear-all";
+  String deleteSingleNotification({required String notificationId}) =>
+
+      "/notification/single/$notificationId/delete";
+
+
   final String verifyPurchase = "/subscription/create-iap-subscription";
 
   final String getCategories = "/category";
