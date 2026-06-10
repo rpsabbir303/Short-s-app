@@ -58,39 +58,39 @@ class RankingCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                Positioned(
-                  bottom: 8.h,
-                  left: 4.w,
-                  child: Container(
-                    width: 30.w,
-                    height: 30.w,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.black.withValues(alpha: 0.3),
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Center(
-                      child: Text(
-                        ranking.toString(),
-                        style: TextStyle(
-                          fontSize: 28.sp,
-                          fontWeight: FontWeight.w900,
+                // Positioned(
+                //   bottom: 8.h,
+                //   left: 4.w,
+                //   child: Container(
+                //     width: 30.w,
+                //     height: 30.w,
+                //     decoration: BoxDecoration(
+                //       shape: BoxShape.circle,
+                //       boxShadow: [
+                //         BoxShadow(
+                //           color: AppColors.black.withValues(alpha: 0.3),
+                //           blurRadius: 4,
+                //           offset: const Offset(0, 2),
+                //         ),
+                //       ],
+                //     ),
+                //     child: Center(
+                //       child: Text(
+                //         ranking.toString(),
+                //         style: TextStyle(
+                //           fontSize: 28.sp,
+                //           fontWeight: FontWeight.w900,
 
-                          foreground: Paint()
-                            ..style = PaintingStyle.stroke
-                            ..strokeWidth =
-                                1 // Border এর width
-                            ..color = AppColors.white, // Border color white
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+                //           foreground: Paint()
+                //             ..style = PaintingStyle.stroke
+                //             ..strokeWidth =
+                //                 1 // Border এর width
+                //             ..color = AppColors.white, // Border color white
+                //         ),
+                //       ),
+                //     ),
+                //   ),
+                // ),
               ],
             ),
 

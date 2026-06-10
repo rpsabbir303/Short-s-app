@@ -32,6 +32,9 @@ class ShortsScontroller extends GetxController {
   // Timer for periodic progress saving
   Timer? _progressSaveTimer;
 
+  // Guard to avoid triggering auto-advance multiple times
+  int? _lastAutoAdvancedIndex;
+
   /// JWT presence after the last completed `fetchShortsVideos` (guest vs signed-in).
   bool? _hadTokenWhenShortsWereLoaded;
 
@@ -230,6 +233,7 @@ class ShortsScontroller extends GetxController {
 
     // Update current index
     currentIndex.value = index;
+    _lastAutoAdvancedIndex = null;
 
     // Ad interstitial trigger for non-subscribed users
     printInfo(
@@ -419,19 +423,35 @@ class ShortsScontroller extends GetxController {
           }
         });
 
-    // Listen for video completion and progress tracking
+    // Listen for video completion
     controller.addListener(() {
       if (controller.value.position >= controller.value.duration &&
           controller.value.duration.inMilliseconds > 0) {
-        // Video completed, clear saved progress and restart
+        // Video completed
+        if (currentIndex.value != index) return;
+        if (_lastAutoAdvancedIndex == index) return;
+        _lastAutoAdvancedIndex = index;
+
+        // Clear saved progress for the completed video
         final videoId = _getVideoIdAtIndex(index);
         if (videoId != null) {
           progressService.clearProgress(videoId);
         }
-        controller.seekTo(Duration.zero);
-        if (currentIndex.value == index) {
-          controller.play();
+
+        final nextIndex = index + 1;
+
+        // Auto-advance to next short (scroll PageView)
+        if (pageController.hasClients && nextIndex < videos.length) {
+          pageController.nextPage(
+            duration: const Duration(milliseconds: 320),
+            curve: Curves.easeOutCubic,
+          );
+          return;
         }
+
+        // If last video, restart the same video
+        controller.seekTo(Duration.zero);
+        controller.play();
       }
     });
   }
@@ -440,7 +460,7 @@ class ShortsScontroller extends GetxController {
     final controller = _videoControllers[index];
     if (controller != null && controller.value.isInitialized) {
       controller.play();
-      controller.setLooping(true);
+      controller.setLooping(false);
       _playingStates[index] = true;
       update();
 

@@ -31,6 +31,16 @@ class NotificationScreen extends StatelessWidget {
                     fontSize: 14.sp,
                   ),
                 ),
+                TextButton(
+                  onPressed: () {
+                    controller.allNotificationsDelete();
+                  },
+                  child: CommonText(
+                    text: "Clear All",
+                    color: AppColors.white,
+                    fontSize: 14.sp,
+                  ),
+                ),
               ],
             ),
 
@@ -85,12 +95,17 @@ class NotificationScreen extends StatelessWidget {
 
                         ///  Notification card item
                         return NotificationItem(
-                          isUnread: notification.read ?? true,
+                          isUnread: notification.read != true,
                           title: notification.title,
                           subTitle: notification.message,
                           time: notification.createdAt.toString(),
-                          onTap: () {
+                          onMarkAsRead: () {
                             controller.singleNotificationRead(
+                              notificationId: notification.id ?? "",
+                            );
+                          },
+                          onDelete: () {
+                            controller.singleNotificationDelete(
                               notificationId: notification.id ?? "",
                             );
                           },

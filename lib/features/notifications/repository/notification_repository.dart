@@ -87,4 +87,40 @@ class NotificationRepository {
     }
     return false;
   }
+
+  Future<bool> deleteSingleNotification({
+    required String notificationId,
+  }) async {
+    try {
+      final response = await apiService.delete(
+        ApiEndPoint.instance.deleteSingleNotification(
+          notificationId: notificationId,
+        ),
+      );
+
+      if (response.statusCode == 200) {
+        return true;
+      }
+    } catch (e) {
+      errorLog(e);
+      rethrow;
+    }
+    return false;
+  }
+
+  Future<bool> deleteAllNotifications() async {
+    try {
+      final response = await apiService.delete(
+        ApiEndPoint.instance.deleteAll,
+      );
+
+      if (response.statusCode == 200) {
+        return true;
+      }
+    } catch (e) {
+      errorLog(e);
+      rethrow;
+    }
+    return false;
+  }
 }

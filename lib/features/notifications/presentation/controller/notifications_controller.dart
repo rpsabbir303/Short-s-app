@@ -60,6 +60,44 @@ class NotificationsController extends GetxController {
     }
   }
 
+  void singleNotificationDelete({required String notificationId}) async {
+    try {
+      final response = await notificationRepository.deleteSingleNotification(
+        notificationId: notificationId,
+      );
+
+      if (response) {
+        final index = notificationList.indexWhere(
+          (element) => element.id == notificationId,
+        );
+        if (index != -1) {
+          if (notificationList[index].read == false && unreadCount.value > 0) {
+            unreadCount.value--;
+          }
+          notificationList.removeAt(index);
+          notificationList.refresh();
+        }
+      }
+    } catch (e) {
+      appLog("Error deleting notification: $e");
+    }
+  }
+
+  void allNotificationsDelete() async {
+    try {
+      final response = await notificationRepository.deleteAllNotifications();
+
+      if (response) {
+        notificationList.clear();
+        unreadCount.value = 0;
+        isNotificationMoreLode.value = false;
+        notificationList.refresh();
+      }
+    } catch (e) {
+      appLog("Error deleting all notifications: $e");
+    }
+  }
+
   void singleNotificationRead({required String notificationId}) async {
     try {
       final response = await notificationRepository.readNotification(
