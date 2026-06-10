@@ -8,6 +8,7 @@ import 'package:testemu/core/component/app_toast/app_toast.dart';
 import 'package:testemu/core/config/route/app_routes.dart';
 import 'package:testemu/core/services/storage/storage_services.dart';
 import 'package:testemu/core/services/video_progress/video_progress_service.dart';
+import 'package:testemu/core/services/video_watch_time/video_watch_time_tracker.dart';
 import 'package:testemu/features/download/model/downloaded_video_model.dart';
 import 'package:testemu/features/download/service/download_service.dart';
 import 'package:testemu/features/shorts/model/ad_model.dart';
@@ -22,6 +23,7 @@ class ShortsScontroller extends GetxController {
   final ShortsRepository repository = ShortsRepository.instance;
   final DownloadService downloadService = DownloadService.instance;
   final VideoProgressService progressService = VideoProgressService.instance;
+  final VideoWatchTimeTracker _watchTimeTracker = VideoWatchTimeTracker();
 
   // API data
   RxList<ShortsVideoItem> shortsVideosList = <ShortsVideoItem>[].obs;
@@ -228,6 +230,7 @@ class ShortsScontroller extends GetxController {
   Future<void> onPageChanged(int index) async {
     // Pause previous video and save its progress
     final previousIndex = currentIndex.value;
+    await _finalizeWatchTime();
     await _saveVideoProgress(previousIndex);
     _pauseVideo(previousIndex);
 
@@ -270,6 +273,7 @@ class ShortsScontroller extends GetxController {
     isAdLoading.value = true;
     adVideoUrl.value = '';
     currentAd.value = null;
+    await _finalizeWatchTime();
     _pauseVideo(currentIndex.value);
 
     try {
@@ -459,9 +463,14 @@ class ShortsScontroller extends GetxController {
   void _playVideo(int index) {
     final controller = _videoControllers[index];
     if (controller != null && controller.value.isInitialized) {
+      final videoId = _getVideoIdAtIndex(index);
+      if (videoId != null) {
+        _watchTimeTracker.beginVideo(videoId);
+      }
       controller.play();
       controller.setLooping(false);
       _playingStates[index] = true;
+      _watchTimeTracker.onPlay();
       update();
 
       // Start periodic progress saving
@@ -474,6 +483,7 @@ class ShortsScontroller extends GetxController {
     if (controller != null && controller.value.isInitialized) {
       controller.pause();
       _playingStates[index] = false;
+      _watchTimeTracker.onPause();
       update();
 
       // Stop periodic progress saving
@@ -502,12 +512,12 @@ class ShortsScontroller extends GetxController {
   }
 
   /// Public method to pause current video (called when navigating away)
-  void pauseCurrentVideo() {
+  Future<void> pauseCurrentVideo() async {
     isScreenVisible.value = false;
     final index = currentIndex.value;
     _pauseVideo(index);
-    // Save progress when navigating away
-    _saveVideoProgress(index);
+    await _saveVideoProgress(index);
+    await _finalizeWatchTime();
   }
 
   /// Public method to resume current video (called when navigating back)
@@ -563,6 +573,10 @@ class ShortsScontroller extends GetxController {
   }
 
   Future<void> _disposeControllerAtIndex(int index) async {
+    if (index == currentIndex.value) {
+      await _finalizeWatchTime();
+    }
+
     final controller = _videoControllers[index];
     if (controller != null) {
       printInfo(info: 'Disposing video controller at index $index');
@@ -1024,9 +1038,15 @@ class ShortsScontroller extends GetxController {
     _progressSaveTimer = null;
   }
 
+  Future<void> _finalizeWatchTime() async {
+    _watchTimeTracker.onPause();
+    await _watchTimeTracker.submit();
+  }
+
   @override
   void onClose() {
     // Save progress before closing
+    unawaited(_finalizeWatchTime());
     _saveVideoProgress(currentIndex.value);
     _stopProgressSaveTimer();
 

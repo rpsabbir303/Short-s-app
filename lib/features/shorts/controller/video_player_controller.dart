@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:testemu/core/services/video_progress/video_progress_service.dart';
+import 'package:testemu/core/services/video_watch_time/video_watch_time_tracker.dart';
 import 'package:video_player/video_player.dart' as vplayer;
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
@@ -27,6 +28,7 @@ class VideoPlayerController extends GetxController {
   WebViewController? get webViewController => _webViewController;
 
   final VideoProgressService progressService = VideoProgressService.instance;
+  final VideoWatchTimeTracker _watchTimeTracker = VideoWatchTimeTracker();
 
   List<String> videos = [];
   List<String> videoIds = []; // Store video IDs for progress tracking
@@ -119,6 +121,7 @@ class VideoPlayerController extends GetxController {
     if (index < 0 || index >= videos.length) return;
 
     if (_isInitialized) {
+      await _finalizeWatchTime();
       await _saveNativeProgress();
     }
 
@@ -164,8 +167,12 @@ class VideoPlayerController extends GetxController {
 
       await _loadAndSeekNativeProgress();
       _isInitialized = true;
+      if (currentIndex >= 0 && currentIndex < videoIds.length) {
+        _watchTimeTracker.beginVideo(videoIds[currentIndex]);
+      }
       await c.play();
       isPlaying.value = true;
+      _watchTimeTracker.onPlay();
       isLoading.value = false;
       _startNativeProgressTimer();
       update();
@@ -193,6 +200,7 @@ class VideoPlayerController extends GetxController {
       if (isEnded) {
         _didPopOnEnd = true;
         unawaited(_saveNativeProgress());
+        unawaited(_finalizeWatchTime());
         if (Get.isOverlaysOpen) {
           Get.back();
         } else if (Get.key.currentState?.canPop() ?? false) {
@@ -296,6 +304,7 @@ class VideoPlayerController extends GetxController {
           try {
             _saveCurrentProgress();
           } catch (_) {}
+          unawaited(_finalizeWatchTime());
           if (Get.isOverlaysOpen) {
             Get.back();
           } else if (Get.key.currentState?.canPop() ?? false) {
@@ -332,6 +341,10 @@ class VideoPlayerController extends GetxController {
                 isPlaying.value = true;
                 _isInitialized = true;
 
+                if (currentIndex >= 0 && currentIndex < videoIds.length) {
+                  _watchTimeTracker.beginVideo(videoIds[currentIndex]);
+                }
+
                 // Register ended listener once per page load.
                 try {
                   await _webViewController!.runJavaScript('''
@@ -353,6 +366,9 @@ class VideoPlayerController extends GetxController {
 
                 // Load and seek to saved progress
                 await _loadAndSeekToProgress();
+
+                isPlaying.value = true;
+                _watchTimeTracker.onPlay();
 
                 // Start progress tracking
                 _startProgressTracking();
@@ -435,6 +451,7 @@ class VideoPlayerController extends GetxController {
 
     // Save progress of previous video
     if (_isInitialized) {
+      await _finalizeWatchTime();
       await _saveCurrentProgress();
     }
 
@@ -499,9 +516,11 @@ class VideoPlayerController extends GetxController {
       if (c == null || !c.value.isInitialized) return;
       if (c.value.isPlaying) {
         await c.pause();
+        _watchTimeTracker.onPause();
         await _saveNativeProgress();
       } else {
         await c.play();
+        _watchTimeTracker.onPlay();
       }
       isPlaying.value = c.value.isPlaying;
       return;
@@ -527,7 +546,10 @@ class VideoPlayerController extends GetxController {
 
       // Save progress when paused
       if (isPlaying.value) {
+        _watchTimeTracker.onPause();
         await _saveCurrentProgress();
+      } else {
+        _watchTimeTracker.onPlay();
       }
     } catch (e) {
       printInfo(info: '⚠️ Error toggling play/pause: $e');
@@ -805,10 +827,16 @@ class VideoPlayerController extends GetxController {
     _loadingTimeoutTimer = null;
   }
 
+  Future<void> _finalizeWatchTime() async {
+    _watchTimeTracker.onPause();
+    await _watchTimeTracker.submit();
+  }
+
   @override
   void onClose() {
     if (useNativePlayer.value) {
       unawaited(_saveNativeProgress());
+      unawaited(_finalizeWatchTime());
       _stopNativeProgressTimer();
       unawaited(_disposeNativeController());
     } else {
@@ -817,6 +845,7 @@ class VideoPlayerController extends GetxController {
       } catch (e) {
         printInfo(info: '⚠️ Error saving progress on close: $e');
       }
+      unawaited(_finalizeWatchTime());
     }
     _stopProgressTracking();
     _cancelLoadingTimeout();

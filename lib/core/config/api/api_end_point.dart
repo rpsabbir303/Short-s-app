@@ -121,6 +121,8 @@ class ApiEndPoint {
 
   final String toggleLikeVideo = "/like/toggle";
 
+  final String videoWatchTime = "/video/watch-time";
+
   final String getRandomAd = "/ad/random-ad";
 
   // // App endpoints

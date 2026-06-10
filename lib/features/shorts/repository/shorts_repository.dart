@@ -177,6 +177,34 @@ class ShortsRepository {
     }
   }
 
+  Future<ApiResponseModel> submitWatchTime({
+    required String videoId,
+    required int watchedSeconds,
+  }) async {
+    try {
+      final response = await apiService.post(
+        apiEndPoint.videoWatchTime,
+        body: {
+          'watchedSeconds': watchedSeconds,
+          'videoId': videoId,
+        },
+      );
+      if (response.statusCode == 200) {
+        return response;
+      }
+      if (response.isNoConnection) {
+        return response;
+      }
+      throw Exception(response.message);
+    } catch (e) {
+      errorLog(e, source: 'Submit Watch Time');
+      return ApiResponseModel(500, {
+        'message': 'Failed to submit watch time',
+        'success': false,
+      });
+    }
+  }
+
   Future<ApiResponseModel> toggleLikeVideo(String videoId) async {
     try {
       final response = await apiService.post(
