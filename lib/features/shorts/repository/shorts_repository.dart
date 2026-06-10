@@ -184,7 +184,10 @@ class ShortsRepository {
     try {
       final response = await apiService.post(
         apiEndPoint.videoWatchTime,
-        body: {'watchedSeconds': watchedSeconds, 'videoId': videoId},
+        body: {
+          'watchedSeconds': watchedSeconds,
+          'videoId': videoId,
+        },
       );
       if (response.statusCode == 200) {
         return response;
