@@ -40,6 +40,13 @@
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="twitter" />
         </intent>
+
+        <!-- Instagram -->
+        <package android:name="com.instagram.android" />
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="instagram" />
+        </intent>
         
         <!-- Generic web browsing for fallbacks -->
         <intent>

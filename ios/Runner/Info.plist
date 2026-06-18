@@ -108,6 +108,16 @@
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>Your location may be used to improve app performance and deliver better content experience.</string>
 
+	<!-- ================= EXTERNAL APP URL SCHEMES ================= -->
+
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>whatsapp</string>
+		<string>fb</string>
+		<string>twitter</string>
+		<string>instagram</string>
+	</array>
+
 	<!-- ================= PUSH NOTIFICATIONS (FCM) ================= -->
 
 	<key>UIBackgroundModes</key>

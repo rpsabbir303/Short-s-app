@@ -1,4 +1,5 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, kIsWeb, TargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -154,41 +155,56 @@ class ShareBottomSheet extends StatelessWidget {
             // Share Options Grid
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 20.w),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  // Facebook
-                  _ShareOptionButton(
-                    iconPath: AppIcons.icFacebook,
-                    label: "Facebook",
-                    onTap: () =>
-                        _shareToFacebook(context, webLink, title, videoId),
-                  ),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    // Facebook
+                    _ShareOptionButton(
+                      iconPath: AppIcons.icFacebook,
+                      label: "Facebook",
+                      onTap: () =>
+                          _shareToFacebook(context, webLink, title, videoId),
+                    ),
 
-                  // Twitter/X
-                  _ShareOptionButton(
-                    icon: Icons.close, // X icon (Twitter rebranded to X)
-                    label: "X",
-                    onTap: () =>
-                        _shareToTwitter(context, webLink, title, videoId),
-                  ),
+                    // Twitter/X
+                    _ShareOptionButton(
+                      icon: Icons.close, // X icon (Twitter rebranded to X)
+                      label: "X",
+                      onTap: () =>
+                          _shareToTwitter(context, webLink, title, videoId),
+                    ),
 
-                  // WhatsApp
-                  _ShareOptionButton(
-                    iconPath: AppIcons.whatsApp,
-                    label: "WhatsApp",
-                    onTap: () =>
-                        _shareToWhatsApp(context, webLink, title, videoId),
-                  ),
+                    // WhatsApp
+                    _ShareOptionButton(
+                      iconPath: AppIcons.whatsApp,
+                      label: "WhatsApp",
+                      onTap: () =>
+                          _shareToWhatsApp(context, webLink, title, videoId),
+                    ),
 
-                  // More (System Share Sheet)
-                  _ShareOptionButton(
-                    icon: Icons.share_rounded,
-                    label: "More",
-                    onTap: () =>
-                        _shareViaSystemSheet(context, webLink, title, videoId),
-                  ),
-                ],
+                    // Instagram
+                    _ShareOptionButton(
+                      iconPath: AppIcons.icInstagram,
+                      label: "Instagram",
+                      onTap: () =>
+                          _shareToInstagram(context, webLink, title, videoId),
+                    ),
+
+                    // More (System Share Sheet)
+                    _ShareOptionButton(
+                      icon: Icons.share_rounded,
+                      label: "More",
+                      onTap: () => _shareViaSystemSheet(
+                        context,
+                        webLink,
+                        title,
+                        videoId,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
 
@@ -331,6 +347,98 @@ class ShareBottomSheet extends StatelessWidget {
       );
       if (await canLaunchUrl(webUrl)) {
         await launchUrl(webUrl, mode: LaunchMode.externalApplication);
+        return;
+      }
+
+      await _shareViaSystemSheetWithOrigin(
+        sharePositionOrigin,
+        link,
+        title,
+        videoId,
+      );
+    } catch (e) {
+      await _shareViaSystemSheetWithOrigin(
+        sharePositionOrigin,
+        link,
+        title,
+        videoId,
+      );
+    }
+  }
+
+  Future<bool> _launchExternalUrl(Uri uri) async {
+    try {
+      return await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> _openInstagramApp() async {
+    const schemes = <String>[
+      'instagram://app',
+      'instagram://',
+    ];
+
+    for (final scheme in schemes) {
+      if (await _launchExternalUrl(Uri.parse(scheme))) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  Uri? _instagramStoreUri() {
+    if (kIsWeb) {
+      return null;
+    }
+
+    switch (defaultTargetPlatform) {
+      case TargetPlatform.android:
+        return Uri.parse(
+          'https://play.google.com/store/apps/details?id=com.instagram.android',
+        );
+      case TargetPlatform.iOS:
+        return Uri.parse('https://apps.apple.com/app/instagram/id389801252');
+      default:
+        return null;
+    }
+  }
+
+  Future<void> _shareToInstagram(
+    BuildContext context,
+    String link,
+    String title,
+    String videoId,
+  ) async {
+    final sharePositionOrigin = _sharePositionOrigin(context);
+    Get.back();
+    try {
+      final text = _shareMessage(title, link, videoId);
+      await Clipboard.setData(ClipboardData(text: text));
+
+      if (await _openInstagramApp()) {
+        AppSnackBar.success(
+          "Link Copied",
+          "Paste the link in Instagram",
+          snackPosition: SnackPosition.BOTTOM,
+          duration: const Duration(seconds: 2),
+          margin: EdgeInsets.all(16.w),
+        );
+        return;
+      }
+
+      final storeUri = _instagramStoreUri();
+      if (storeUri != null) {
+        AppSnackBar.error(
+          "Instagram Not Installed",
+          "Install Instagram from the store to share directly",
+          snackPosition: SnackPosition.BOTTOM,
+          duration: const Duration(seconds: 3),
+          margin: EdgeInsets.all(16.w),
+        );
+        await _launchExternalUrl(storeUri);
         return;
       }
 
