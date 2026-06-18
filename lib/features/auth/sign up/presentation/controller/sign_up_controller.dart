@@ -7,7 +7,10 @@ import 'package:testemu/core/config/route/app_routes.dart';
 import 'package:testemu/core/services/google_auth_service/apple_auth_service.dart';
 import 'package:testemu/core/services/google_auth_service/google_auth_service.dart';
 import 'package:testemu/core/services/notification/device_info_service.dart';
+import 'package:intl/intl.dart';
+import 'package:testemu/core/constants/app_string.dart';
 import 'package:testemu/core/utils/app_utils.dart';
+import 'package:testemu/core/utils/helpers/other_helper.dart';
 import 'package:testemu/core/utils/log/app_log.dart';
 import 'package:testemu/core/utils/log/error_log.dart';
 import 'package:testemu/features/auth/repository/auth_repository.dart';
@@ -49,10 +52,39 @@ class SignUpController extends GetxController {
   TextEditingController otpController = TextEditingController(
     text: kDebugMode ? '123456' : '',
   );
+  TextEditingController ageController = TextEditingController();
+
+  static const List<String> genderOptions = ['male', 'female', 'other'];
+  String selectedGender = 'male';
+  DateTime? birthDate;
+  bool ageFieldTouched = false;
+
+  int? get age => birthDate != null ? OtherHelper.calculateAge(birthDate!) : null;
+
+  String? get ageFeedbackMessage {
+    if (birthDate == null) {
+      return ageFieldTouched ? AppString.thisFieldIsRequired : null;
+    }
+    if ((age ?? 0) <= 13) {
+      return AppString.minimumAgeRequired;
+    }
+    return null;
+  }
+
+  Future<void> pickBirthDate(BuildContext context) async {
+    final picked = await OtherHelper.openBirthDatePickerDialog(context);
+    if (picked == null) return;
+
+    birthDate = picked;
+    ageFieldTouched = true;
+    ageController.text = DateFormat('dd MMM yyyy').format(picked);
+    update();
+  }
 
   @override
   void dispose() {
     _timer?.cancel();
+    ageController.dispose();
     super.dispose();
   }
 
@@ -147,13 +179,22 @@ class SignUpController extends GetxController {
   }
 
   signUpUser({GlobalKey<FormState>? formKey}) async {
-    if (formKey?.currentState?.validate() == false) {
+    ageFieldTouched = true;
+    update();
+
+    final isFormValid = formKey?.currentState?.validate() ?? true;
+    final isAgeValid = OtherHelper.isAgeValid(birthDate);
+
+    if (!isFormValid || !isAgeValid) {
       return;
     }
+
     isLoading.value = true;
     final response = await authRepository.signUp(
       name: nameController.text,
       email: emailController.text,
+      gender: selectedGender,
+      age: age!,
       password: passwordController.text,
     );
     if (response) {

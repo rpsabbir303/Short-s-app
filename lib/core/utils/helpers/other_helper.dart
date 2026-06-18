@@ -53,6 +53,78 @@ class OtherHelper {
     return null;
   }
 
+  static int calculateAge(DateTime birthDate) {
+    final today = DateTime.now();
+    int age = today.year - birthDate.year;
+    if (today.month < birthDate.month ||
+        (today.month == birthDate.month && today.day < birthDate.day)) {
+      age--;
+    }
+    return age;
+  }
+
+  static String? birthDateValidator(DateTime? birthDate) {
+    if (birthDate == null) {
+      return AppString.thisFieldIsRequired;
+    }
+    if (calculateAge(birthDate) <= 13) {
+      return AppString.minimumAgeRequired;
+    }
+    return null;
+  }
+
+  static bool isAgeValid(DateTime? birthDate) {
+    if (birthDate == null) return false;
+    return calculateAge(birthDate) > 13;
+  }
+
+  static Future<DateTime?> openBirthDatePickerDialog(BuildContext context) async {
+    final now = DateTime.now();
+    return showDatePicker(
+      context: context,
+      initialDate: DateTime(now.year - 18, now.month, now.day),
+      firstDate: DateTime(now.year - 100),
+      lastDate: now,
+      builder: (context, child) => Theme(
+        data: Theme.of(context).copyWith(
+          colorScheme: const ColorScheme.light(
+            primary: AppColors.buton,
+            onPrimary: AppColors.white,
+            surface: AppColors.buton,
+            onSurface: AppColors.white,
+            outline: AppColors.white,
+          ),
+          iconTheme: const IconThemeData(color: AppColors.white),
+          dialogTheme: DialogThemeData(
+            backgroundColor: AppColors.buton,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: const BorderSide(color: AppColors.white),
+            ),
+          ),
+          datePickerTheme: DatePickerThemeData(
+            backgroundColor: AppColors.buton,
+            headerBackgroundColor: AppColors.buton,
+            headerForegroundColor: AppColors.white,
+            weekdayStyle: const TextStyle(color: AppColors.white),
+            dayStyle: const TextStyle(color: AppColors.white),
+            yearStyle: const TextStyle(color: AppColors.white),
+            dividerColor: AppColors.white,
+            todayBorder: const BorderSide(color: AppColors.white),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: const BorderSide(color: AppColors.white),
+            ),
+          ),
+          textButtonTheme: TextButtonThemeData(
+            style: TextButton.styleFrom(foregroundColor: AppColors.white),
+          ),
+        ),
+        child: child!,
+      ),
+    );
+  }
+
   static Future<String> openDatePickerDialog(
     TextEditingController controller,
   ) async {

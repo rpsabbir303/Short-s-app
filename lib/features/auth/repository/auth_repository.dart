@@ -130,12 +130,16 @@ class AuthRepository {
   Future<bool> signUp({
     required String name,
     required String email,
+    required String gender,
+    required int age,
     required String password,
   }) async {
     try {
-      Map<String, String> body = {
+      Map<String, dynamic> body = {
         "name": name,
         "email": email,
+        "gender": gender,
+        "age": age,
         "password": password,
       };
 

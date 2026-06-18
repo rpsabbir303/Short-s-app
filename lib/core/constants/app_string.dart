@@ -75,6 +75,7 @@ class AppString {
   static const String passwordMustBeeEightCharacters =
       "Password must be 8 characters & contain both alphabets and numerics";
   static const String thePasswordDoesNotMatch = "The password does not match";
+  static const String minimumAgeRequired = "You must be at least 13 years old";
   static const String startServer = "Please, start the Server";
   static const String unknownError = "Unknown Error";
   static const String welcometitle = "JobsinApp";
