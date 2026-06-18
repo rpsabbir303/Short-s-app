@@ -108,24 +108,14 @@ class VideoDetailShimmer extends StatelessWidget {
 
                 SizedBox(height: 24.h),
 
-                // Episode section header
+                // Season section header
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      children: [
-                        ShimmerBox(
-                          width: 80.w,
-                          height: 20.h,
-                          borderRadius: BorderRadius.circular(4.r),
-                        ),
-                        SizedBox(width: 10.w),
-                        ShimmerBox(
-                          width: 100.w,
-                          height: 32.h,
-                          borderRadius: BorderRadius.circular(40.r),
-                        ),
-                      ],
+                    ShimmerBox(
+                      width: 80.w,
+                      height: 20.h,
+                      borderRadius: BorderRadius.circular(4.r),
                     ),
                     ShimmerBox(
                       width: 80.w,
@@ -136,16 +126,26 @@ class VideoDetailShimmer extends StatelessWidget {
                 ),
                 SizedBox(height: 20.h),
 
-                // Episode buttons shimmer
+                // Season buttons shimmer
                 const EpisodeButtonsShimmer(),
 
                 SizedBox(height: 20.h),
 
-                // You could like section
-                ShimmerBox(
-                  width: 150.w,
-                  height: 24.h,
-                  borderRadius: BorderRadius.circular(4.r),
+                // Episode section
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    ShimmerBox(
+                      width: 100.w,
+                      height: 24.h,
+                      borderRadius: BorderRadius.circular(4.r),
+                    ),
+                    ShimmerBox(
+                      width: 80.w,
+                      height: 16.h,
+                      borderRadius: BorderRadius.circular(4.r),
+                    ),
+                  ],
                 ),
                 SizedBox(height: 10.h),
 

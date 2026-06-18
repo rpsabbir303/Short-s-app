@@ -183,144 +183,106 @@ class VideoDetailScreen extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Flexible(
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          children: [
-                            CommonText(
-                              text: "Episode",
-                              fontSize: 17.sp,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.white,
-                            ),
-                            SizedBox(width: 10.w),
-                            Flexible(
-                              child: Obx(() {
-                                final seasons =
-                                    videoDetailsController
-                                        .data
-                                        .value
-                                        ?.seasons ??
-                                    [];
-                                final selectedId = videoDetailsController
-                                    .selectedSeasonId
-                                    .value;
-
-                                if (seasons.isEmpty) {
-                                  return SizedBox.shrink();
-                                }
-
-                                return Container(
-                                  padding: EdgeInsets.symmetric(
-                                    vertical: 4.h,
-                                    horizontal: 4.w,
-                                  ),
-                                  height: 32.h,
-                                  width: 100.w,
-                                  decoration: BoxDecoration(
-                                    color: AppColors.red,
-                                    borderRadius: BorderRadius.circular(40.r),
-                                  ),
-                                  child: DropdownButton<String>(
-                                    value: selectedId ?? seasons.first.id,
-                                    isExpanded: true,
-                                    selectedItemBuilder: (BuildContext context) {
-                                      return seasons.map((season) {
-                                        final displayText =
-                                            season.seasonTitle?.isNotEmpty ==
-                                                true
-                                            ? season.seasonTitle!
-                                            : (season.seasonNumber != null
-                                                  ? "Series ${season.seasonNumber}"
-                                                  : "Series");
-                                        return Center(
-                                          child: CommonText(
-                                            text: displayText,
-                                            color: AppColors.white,
-                                            fontSize: 14.sp,
-                                            fontWeight: FontWeight.w600,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        );
-                                      }).toList();
-                                    },
-                                    items: seasons.map((season) {
-                                      final displayText =
-                                          season.seasonTitle?.isNotEmpty == true
-                                          ? season.seasonTitle!
-                                          : (season.seasonNumber != null
-                                                ? "Series ${season.seasonNumber}"
-                                                : "Series");
-                                      return DropdownMenuItem<String>(
-                                        value: season.id,
-                                        child: CommonText(
-                                          text: displayText,
-                                          color: AppColors.white,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      );
-                                    }).toList(),
-                                    onChanged: (value) {
-                                      if (value != null) {
-                                        videoDetailsController.onSeasonChanged(
-                                          value,
-                                        );
-                                      }
-                                    },
-                                    icon: const SizedBox.shrink(),
-                                    style: TextStyle(
-                                      color: AppColors.white,
-                                      fontSize: 16.sp,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                    iconSize: 0,
-                                    dropdownColor: AppColors.red,
-                                    underline: Container(),
-                                    borderRadius: BorderRadius.circular(10.r),
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 10.w,
-                                    ),
-                                  ),
-                                );
-                              }),
-                            ),
-                          ],
-                        ),
+                      CommonText(
+                        text: "Season",
+                        fontSize: 17.sp,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.white,
                       ),
-                      SizedBox(width: 8.w),
-                      GestureDetector(
-                        onTap: () {},
-                        child: CommonText(
-                          text: "Episode ${seasonVideoData?.length}",
-                          fontSize: 13.sp,
-                          fontWeight: FontWeight.w300,
-                          color: AppColors.white,
-                        ),
+                      CommonText(
+                        text: "Season ${data.seasons.length}",
+                        fontSize: 13.sp,
+                        fontWeight: FontWeight.w300,
+                        color: AppColors.white,
                       ),
                     ],
                   ),
                   SizedBox(height: 20.h),
 
-                  /// Horizontal ListView for episodes
+                  /// Horizontal ListView for seasons
                   Obx(() {
-                    // Show shimmer while loading season videos
+                    final seasons =
+                        videoDetailsController.data.value?.seasons ?? [];
+                    final selectedId =
+                        videoDetailsController.selectedSeasonId.value;
+
+                    if (seasons.isEmpty) {
+                      return SizedBox(
+                        height: 40.h,
+                        child: Center(
+                          child: CommonText(
+                            text: "No seasons available",
+                            fontSize: 12.sp,
+                            color: AppColors.white.withValues(alpha: 0.7),
+                          ),
+                        ),
+                      );
+                    }
+
+                    return SizedBox(
+                      height: 40.h,
+                      child: ListView.builder(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: seasons.length,
+                        itemBuilder: (context, index) {
+                          final season = seasons[index];
+                          final isSelected = season.id == selectedId;
+
+                          return Container(
+                            width: 70.w,
+                            margin: EdgeInsets.only(right: 8.w),
+                            child: EpisodSelectBtn(
+                              isRunning: isSelected,
+                              isAvilable: !isSelected,
+                              text: season.seasonNumber?.toString() ??
+                                  (index + 1).toString(),
+                              onPressed: () {
+                                if (season.id != null) {
+                                  videoDetailsController.onSeasonChanged(
+                                    season.id,
+                                  );
+                                }
+                              },
+                            ),
+                          );
+                        },
+                      ),
+                    );
+                  }),
+                  SizedBox(height: 20.h),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      CommonText(
+                        text: "Episode",
+                        fontSize: 20.sp,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.white,
+                      ),
+                      CommonText(
+                        text: "Episode ${seasonVideoData?.length ?? 0}",
+                        fontSize: 13.sp,
+                        fontWeight: FontWeight.w300,
+                        color: AppColors.white,
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 10.h),
+                  Obx(() {
                     if (videoDetailsController.seasonVideoIsLoading.value) {
-                      return const EpisodeButtonsShimmer();
+                      return const RecommendedVideosShimmer();
                     }
 
                     final episodes =
                         videoDetailsController.seasonVideoData.value ?? [];
 
-                    // Show empty state if no episodes
                     if (episodes.isEmpty) {
-                      return SizedBox(
-                        height: 40.h,
+                      return Container(
+                        padding: EdgeInsets.symmetric(vertical: 20.h),
                         child: Center(
                           child: CommonText(
                             text: "No episodes available",
-                            fontSize: 12.sp,
+                            fontSize: 14.sp,
                             color: AppColors.white.withValues(alpha: 0.7),
                           ),
                         ),
@@ -330,25 +292,29 @@ class VideoDetailScreen extends StatelessWidget {
                     final bool subscribed = LocalStorage.isSubscribed;
                     const int freeEpisodeLimit = 4;
 
-                    return SizedBox(
-                      height: 40.h,
+                    return Container(
+                      padding: EdgeInsets.symmetric(vertical: 10.h),
+                      height: 280.h,
                       child: ListView.builder(
                         scrollDirection: Axis.horizontal,
+                        physics: const BouncingScrollPhysics(),
                         itemCount: episodes.length,
                         itemBuilder: (context, index) {
                           final episode = episodes[index];
                           final bool isLocked =
                               !subscribed && index >= freeEpisodeLimit;
 
-                          return Container(
-                            width: 70.w,
-                            margin: EdgeInsets.only(right: 8.w),
-                            child: EpisodSelectBtn(
-                              isRunning: index == 0,
-                              isAvilable: !isLocked && index > 0,
-                              isLock: isLocked,
-                              text: episode.episodeNumber.toString(),
-                              onPressed: isLocked
+                          return Opacity(
+                            opacity: isLocked ? 0.5 : 1.0,
+                            child: MovieCard(
+                              isBadgeVisible: true,
+                              title: episode.title,
+                              imageUrl: OtherHelper.getImageUrl(
+                                episode.thumbnailUrl,
+                                defaultAsset: AppImages.m1,
+                              ),
+                              badge: "Episode ${episode.episodeNumber}",
+                              onTap: isLocked
                                   ? null
                                   : () {
                                       videoDetailsController.onSeasonTap(
@@ -358,66 +324,6 @@ class VideoDetailScreen extends StatelessWidget {
                                       );
                                     },
                             ),
-                          );
-                        },
-                      ),
-                    );
-                  }),
-                  SizedBox(height: 20.h),
-                  CommonText(
-                    text: "You could like",
-                    fontSize: 20.sp,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.white,
-                  ),
-                  SizedBox(height: 10.h),
-                  Obx(() {
-                    final recentVideos =
-                        videoDetailsController.recentVideos.value ?? [];
-
-                    // Show shimmer if loading, else show empty state
-                    if (recentVideos.isEmpty) {
-                      return videoDetailsController.isLoading.value
-                          ? const RecommendedVideosShimmer()
-                          : Container(
-                              padding: EdgeInsets.symmetric(vertical: 20.h),
-                              child: Center(
-                                child: CommonText(
-                                  text: "No recommendations available",
-                                  fontSize: 14.sp,
-                                  color: AppColors.white.withValues(alpha: 0.7),
-                                ),
-                              ),
-                            );
-                    }
-
-                    return Container(
-                      padding: EdgeInsets.symmetric(vertical: 10.h),
-                      height: 280
-                          .h, // Increased height to accommodate full MovieCard content
-                      child: ListView.builder(
-                        scrollDirection: Axis.horizontal,
-                        physics: const BouncingScrollPhysics(),
-                        itemCount: recentVideos.length,
-                        itemBuilder: (context, index) {
-                          final recentItem = recentVideos[index];
-                          final video = recentItem
-                              .videoId!; // Safe because we filter nulls in controller
-                          return MovieCard(
-                            isBadgeVisible: false,
-                            title: video.title,
-                            imageUrl: video.thumbnailUrl,
-                            badge: "Episode ${video.episodeNumber}",
-                            date: recentItem.viewedAt
-                                .toLocal()
-                                .toString()
-                                .split(' ')[0],
-                            onTap: () {
-                              debugPrint("video.movieId: ${video.movieId}");
-                              videoDetailsController.getVideoDetails(
-                                video.movieId,
-                              );
-                            },
                           );
                         },
                       ),
