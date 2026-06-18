@@ -44,7 +44,7 @@ class PopularMovieSection extends StatelessWidget {
                 controller.onBookmarkTap(title, id, referenceType),
           ),
           20.height,
-          SectionHeader(title: 'You  Might Like'),
+          SectionHeader(title: 'Available now'),
           20.height,
 
           _buildMoviesGrid(movies),
