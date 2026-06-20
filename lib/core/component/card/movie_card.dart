@@ -15,6 +15,7 @@ class MovieCard extends StatelessWidget {
   final bool isBookmarked;
   final bool isBadgeVisible;
   final VoidCallback? onBookmarkTap;
+  final double trailingPadding;
   const MovieCard({
     super.key,
     required this.title,
@@ -28,6 +29,7 @@ class MovieCard extends StatelessWidget {
     this.isRemindMe = false,
     this.isBookmarked = false,
     this.onBookmarkTap,
+    this.trailingPadding = 8,
   });
 
   // Cache static gradient to avoid recreation
@@ -46,7 +48,7 @@ class MovieCard extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Padding(
-        padding: const EdgeInsets.only(right: 8),
+        padding: EdgeInsets.only(right: trailingPadding),
         child: SizedBox(
           width: width ?? 130.w,
           child: Column(
@@ -145,65 +147,66 @@ class MovieCard extends StatelessWidget {
               SizedBox(height: 8.h),
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 4.w),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        color: AppColors.white,
-                        fontSize: 11.sp,
-                        fontWeight: FontWeight.w800,
-                        height: 1.3,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    if (date != null)
-                      Text(
-                        date!,
-                        style: TextStyle(
-                          color: AppColors.white,
-                          fontSize: 10.sp,
-                          fontWeight: FontWeight.w400,
-                          height: 1.3,
-                        ),
-                      ),
-
-                    if (isRemindMe)
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 8.w,
-                          vertical: 4.h,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.red,
-                          borderRadius: BorderRadius.circular(30.r),
-                          gradient: _remindMeGradient,
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.alarm,
-                              color: AppColors.white,
-                              size: 16.sp,
-                            ),
-                            SizedBox(width: 4.w),
-                            Text(
-                              'Remind me',
-                              style: TextStyle(
-                                color: AppColors.white,
-                                fontSize: 10.sp,
-                                fontWeight: FontWeight.w400,
-                                height: 1.3,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                  ],
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    color: AppColors.white,
+                    fontSize: 11.sp,
+                    fontWeight: FontWeight.w800,
+                    height: 1.3,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
+              if (date != null) ...[
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 4.w),
+                  child: Text(
+                    date!,
+                    style: TextStyle(
+                      color: AppColors.white,
+                      fontSize: 10.sp,
+                      fontWeight: FontWeight.w400,
+                      height: 1.3,
+                    ),
+                  ),
+                ),
+              ],
+              if (isRemindMe)
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 4.w),
+                  child: Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 8.w,
+                      vertical: 4.h,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.red,
+                      borderRadius: BorderRadius.circular(30.r),
+                      gradient: _remindMeGradient,
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.alarm,
+                          color: AppColors.white,
+                          size: 16.sp,
+                        ),
+                        SizedBox(width: 4.w),
+                        Text(
+                          'Remind me',
+                          style: TextStyle(
+                            color: AppColors.white,
+                            fontSize: 10.sp,
+                            fontWeight: FontWeight.w400,
+                            height: 1.3,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
             ],
           ),
         ),

@@ -10,7 +10,9 @@ class FeaturedMovieCard extends StatelessWidget {
   final String imageUrl;
   final VoidCallback? onWatchTap;
   final VoidCallback? onBookmarkTap;
-  final bool isBookmarked; // Add this parameter
+  final bool isBookmarked;
+  final double? width;
+  final double? height;
 
   const FeaturedMovieCard({
     super.key,
@@ -19,7 +21,9 @@ class FeaturedMovieCard extends StatelessWidget {
     required this.imageUrl,
     this.onWatchTap,
     this.onBookmarkTap,
-    this.isBookmarked = false, // Add default value
+    this.isBookmarked = false,
+    this.width,
+    this.height,
   });
 
   // Cache static gradient to avoid recreation
@@ -32,9 +36,10 @@ class FeaturedMovieCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 220.h,
+      width: width,
+      height: height ?? 220.h,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24.r),
+        borderRadius: BorderRadius.circular(16.r),
         boxShadow: [
           BoxShadow(
             color: AppColors.black.withValues(alpha: 0.4),
@@ -51,22 +56,22 @@ class FeaturedMovieCard extends StatelessWidget {
               imageSrc: imageUrl,
               width: double.infinity,
               height: double.infinity,
-              borderRadius: 24.r,
+              borderRadius: 16.r,
               fill: BoxFit.cover,
             ),
           ),
           Positioned(
-            bottom: 10,
-            left: 10,
+            bottom: 8,
+            left: 4,
             child: GestureDetector(
               onTap: onBookmarkTap,
               behavior: HitTestBehavior.opaque,
               child: Container(
-                width: 32.w,
-                height: 32.w,
+                width: 28.w,
+                height: 28.w,
                 decoration: BoxDecoration(
                   color: AppColors.white.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(16.r),
+                  borderRadius: BorderRadius.circular(12.r),
                   border: Border.all(
                     color: AppColors.white.withValues(alpha: 0.3),
                     width: 1.5,
@@ -75,14 +80,14 @@ class FeaturedMovieCard extends StatelessWidget {
                 child: Icon(
                   isBookmarked ? Icons.bookmark : Icons.bookmark_border,
                   color: AppColors.white,
-                  size: 20.sp,
+                  size: 16.sp,
                 ),
               ),
             ),
           ),
           Positioned(
-            bottom: 10,
-            right: 10,
+            bottom: 8,
+            right: 8,
             child: GestureDetector(
               onTap: onWatchTap,
               behavior: HitTestBehavior.opaque,
@@ -100,7 +105,7 @@ class FeaturedMovieCard extends StatelessWidget {
                       'Watch',
                       style: TextStyle(
                         color: AppColors.white,
-                        fontSize: 14.sp,
+                        fontSize: 10.sp,
                         fontWeight: FontWeight.w500,
                         letterSpacing: 0.5,
                       ),
@@ -115,7 +120,7 @@ class FeaturedMovieCard extends StatelessWidget {
                       child: Icon(
                         Icons.play_arrow_rounded,
                         color: AppColors.white,
-                        size: 18.sp,
+                        size: 10.sp,
                       ),
                     ),
                   ],

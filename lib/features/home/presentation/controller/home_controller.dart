@@ -7,6 +7,7 @@ import 'package:testemu/core/config/route/app_routes.dart';
 import 'package:testemu/core/services/socket/socket_all_oparations.dart';
 import 'package:testemu/core/utils/enum/enum.dart';
 import 'package:testemu/core/utils/log/app_log.dart';
+import 'package:testemu/features/home/presentation/config/home_movie_card_sizes.dart';
 import 'package:testemu/features/home/model/banner_model.dart';
 import 'package:testemu/features/home/model/category_model.dart';
 import 'package:testemu/features/home/model/movie_model.dart';
@@ -79,7 +80,7 @@ class HomeController extends GetxController {
     super.onInit();
 
     carouselPageController = PageController(
-      viewportFraction: 0.45,
+      viewportFraction: HomeMovieCardSizes.comingSoonViewportFraction,
       initialPage: 0,
     );
     carouselPageController.addListener(_onPageControllerChanged);
