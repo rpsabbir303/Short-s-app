@@ -152,7 +152,7 @@ class _CarouselCard extends StatelessWidget {
                     isBookmarked: isBookmarked,
                     onWatchTap: () => onWatchTap(
                           _playbackUrl(trailer),
-                          videoId: trailer.videoId,
+                          videoId: trailer.id,
                         ),
                     onBookmarkTap: () =>
                         ctrl.toggleCarouselBookmark(title, trailer.id),

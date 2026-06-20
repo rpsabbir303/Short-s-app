@@ -103,6 +103,86 @@ class SignUpScreen extends StatelessWidget {
 
                     20.height,
 
+                    /// Gender
+                    Container(
+                      padding: EdgeInsets.symmetric(horizontal: 16.w),
+                      decoration: BoxDecoration(
+                        color: AppColors.buton,
+                        borderRadius: BorderRadius.circular(30.w),
+                        border: Border.all(color: AppColors.buton),
+                      ),
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<String>(
+                          value: controller.selectedGender,
+                          isExpanded: true,
+                          dropdownColor: AppColors.buton,
+                          icon: Icon(
+                            Icons.keyboard_arrow_down,
+                            color: AppColors.background,
+                          ),
+                          style: TextStyle(
+                            color: AppColors.background,
+                            fontSize: 14.sp,
+                          ),
+                          items: SignUpController.genderOptions.map((gender) {
+                            final label = gender[0].toUpperCase() +
+                                gender.substring(1);
+                            return DropdownMenuItem<String>(
+                              value: gender,
+                              child: CommonText(
+                                text: label,
+                                fontSize: 14.sp,
+                                color: AppColors.background,
+                              ),
+                            );
+                          }).toList(),
+                          onChanged: (value) {
+                            if (value == null) return;
+                            controller.selectedGender = value;
+                            controller.update();
+                          },
+                        ),
+                      ),
+                    ),
+
+                    20.height,
+
+                    /// Age
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        CommonTextField(
+                          controller: controller.ageController,
+                          borderColor: AppColors.buton,
+                          borderRadius: 30.w,
+                          textColor: AppColors.background,
+                          hintTextColor: AppColors.background,
+                          fillColor: AppColors.buton,
+                          hintText: AppString.age,
+                          readOnly: true,
+                          suffixIcon: Icon(
+                            Icons.calendar_today,
+                            color: AppColors.background,
+                            size: 20.sp,
+                          ),
+                          onTap: () => controller.pickBirthDate(context),
+                        ),
+                        if (controller.ageFeedbackMessage != null) ...[
+                          6.height,
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 16.w),
+                            child: CommonText(
+                              text: controller.ageFeedbackMessage!,
+                              fontSize: 12.sp,
+                              color: AppColors.red,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+
+                    20.height,
+
                     /// Password
                     CommonTextField(
                       controller: controller.passwordController,
