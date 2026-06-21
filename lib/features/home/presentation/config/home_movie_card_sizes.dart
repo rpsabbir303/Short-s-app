@@ -18,7 +18,7 @@ abstract final class HomeMovieCardSizes {
   // ── Available now grid ────────────────────────────────────
   /// Poster width/height ratio (design reference — grid cell width থেকে height বের হয়)
   static const double availableWidth = 150;
-  static const double availableHeight = 280;
+  static const double availableHeight = 308;
 
   /// Title + gap area (poster এর নিচে)
   static const double availableTitleGap = 8;
@@ -45,7 +45,8 @@ abstract final class HomeMovieCardSizes {
 
   /// Grid cell aspect ratio — overflow avoid করতে real cell size থেকে calculate
   static double get availableGridAspectRatio {
-    final totalHeight = availablePosterHeightForGrid +
+    final totalHeight =
+        availablePosterHeightForGrid +
         availableTitleGap.h +
         availableTitleAreaHeight.h;
     return availableGridCellWidth / totalHeight;

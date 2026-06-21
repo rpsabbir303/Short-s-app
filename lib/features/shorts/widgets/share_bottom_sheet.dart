@@ -34,12 +34,7 @@ Rect _sharePositionOrigin(BuildContext context) {
   }
 
   final size = MediaQuery.sizeOf(context);
-  return Rect.fromLTWH(
-    (size.width / 2) - 1,
-    (size.height / 2) - 1,
-    2,
-    2,
-  );
+  return Rect.fromLTWH((size.width / 2) - 1, (size.height / 2) - 1, 2, 2);
 }
 
 class ShareBottomSheet extends StatelessWidget {
@@ -155,55 +150,59 @@ class ShareBottomSheet extends StatelessWidget {
             // Share Options Grid
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 20.w),
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    // Facebook
-                    _ShareOptionButton(
-                      iconPath: AppIcons.icFacebook,
-                      label: "Facebook",
-                      onTap: () =>
-                          _shareToFacebook(context, webLink, title, videoId),
-                    ),
-
-                    // Twitter/X
-                    _ShareOptionButton(
-                      icon: Icons.close, // X icon (Twitter rebranded to X)
-                      label: "X",
-                      onTap: () =>
-                          _shareToTwitter(context, webLink, title, videoId),
-                    ),
-
-                    // WhatsApp
-                    _ShareOptionButton(
-                      iconPath: AppIcons.whatsApp,
-                      label: "WhatsApp",
-                      onTap: () =>
-                          _shareToWhatsApp(context, webLink, title, videoId),
-                    ),
-
-                    // Instagram
-                    _ShareOptionButton(
-                      iconPath: AppIcons.icInstagram,
-                      label: "Instagram",
-                      onTap: () =>
-                          _shareToInstagram(context, webLink, title, videoId),
-                    ),
-
-                    // More (System Share Sheet)
-                    _ShareOptionButton(
-                      icon: Icons.share_rounded,
-                      label: "More",
-                      onTap: () => _shareViaSystemSheet(
-                        context,
-                        webLink,
-                        title,
-                        videoId,
+              child: SizedBox(
+                width: double.infinity,
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      // Facebook
+                      _ShareOptionButton(
+                        iconPath: AppIcons.icFacebook,
+                        label: "Facebook",
+                        onTap: () =>
+                            _shareToFacebook(context, webLink, title, videoId),
                       ),
-                    ),
-                  ],
+                      SizedBox(width: 8.w),
+
+                      // Twitter/X
+                      _ShareOptionButton(
+                        icon: Icons.close, // X icon (Twitter rebranded to X)
+                        label: "X",
+                        onTap: () =>
+                            _shareToTwitter(context, webLink, title, videoId),
+                      ),
+                      SizedBox(width: 8.w),
+                      // WhatsApp
+                      _ShareOptionButton(
+                        iconPath: AppIcons.whatsApp,
+                        label: "WhatsApp",
+                        onTap: () =>
+                            _shareToWhatsApp(context, webLink, title, videoId),
+                      ),
+                      SizedBox(width: 8.w),
+                      // Instagram
+                      _ShareOptionButton(
+                        iconPath: AppIcons.icInstagram,
+                        label: "Instagram",
+                        onTap: () =>
+                            _shareToInstagram(context, webLink, title, videoId),
+                      ),
+                      SizedBox(width: 8.w),
+                      // More (System Share Sheet)
+                      _ShareOptionButton(
+                        icon: Icons.share_rounded,
+                        label: "More",
+                        onTap: () => _shareViaSystemSheet(
+                          context,
+                          webLink,
+                          title,
+                          videoId,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -375,10 +374,7 @@ class ShareBottomSheet extends StatelessWidget {
   }
 
   Future<bool> _openInstagramApp() async {
-    const schemes = <String>[
-      'instagram://app',
-      'instagram://',
-    ];
+    const schemes = <String>['instagram://app', 'instagram://'];
 
     for (final scheme in schemes) {
       if (await _launchExternalUrl(Uri.parse(scheme))) {
