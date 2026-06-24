@@ -418,14 +418,17 @@ class ShareBottomSheet extends StatelessWidget {
       final text = _shareMessage(title, link, videoId);
       await Clipboard.setData(ClipboardData(text: text));
 
+      AppSnackBar.success(
+        "✓ Link Copied",
+        "Video link copied to clipboard",
+        snackPosition: SnackPosition.BOTTOM,
+        duration: const Duration(seconds: 2),
+        margin: EdgeInsets.all(16.w),
+      );
+
+      await Future.delayed(const Duration(milliseconds: 1500));
+
       if (await _openInstagramApp()) {
-        AppSnackBar.success(
-          "Link Copied",
-          "Paste the link in Instagram",
-          snackPosition: SnackPosition.BOTTOM,
-          duration: const Duration(seconds: 2),
-          margin: EdgeInsets.all(16.w),
-        );
         return;
       }
 
