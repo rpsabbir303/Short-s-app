@@ -5,10 +5,12 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:testemu/core/component/image/common_image.dart';
 import 'package:testemu/core/component/text/common_text.dart';
 import 'package:testemu/core/config/route/app_routes.dart';
+import 'package:testemu/core/component/shimmer/shimmer_base.dart';
 import 'package:testemu/core/constants/app_colors.dart';
 import 'package:testemu/features/setting/data/model/subscription_model.dart';
 import 'package:testemu/features/setting/presentation/widgets/sub_card.dart';
 import 'package:testemu/features/shorts/controller/shorts_controller.dart';
+import 'package:testemu/features/shorts/model/season_video_details_model.dart';
 import 'package:testemu/features/shorts/widgets/episod_select_button.dart';
 import 'package:testemu/features/shorts/widgets/tag_card.dart';
 
@@ -48,21 +50,57 @@ class ListBottomSheet extends StatelessWidget {
       final currentVideo =
           controller.shortsVideosList[controller.currentIndex.value];
 
-      // Get all episodes from the same movie/season
-      final relatedEpisodes = controller.shortsVideosList.where((video) {
-        // Same movie and season
-        return video.movieId?.id == currentVideo.movieId?.id &&
-            video.seasonId?.id == currentVideo.seasonId?.id;
-      }).toList();
+      final seasonId = currentVideo.seasonId?.id;
+      final bool useSeasonApi = seasonId != null && seasonId.isNotEmpty;
 
-      // Sort by episode number
-      relatedEpisodes.sort(
-        (a, b) => a.episodeNumber.compareTo(b.episodeNumber),
-      );
+      // Prefer API-fetched season episodes; fall back to feed filter when no season
+      List<SeasonVideo> relatedEpisodes;
+      if (useSeasonApi) {
+        relatedEpisodes = List<SeasonVideo>.from(controller.seasonEpisodes);
+      } else {
+        final feedEpisodes = controller.shortsVideosList.where((video) {
+          return video.movieId?.id == currentVideo.movieId?.id &&
+              video.seasonId?.id == currentVideo.seasonId?.id;
+        }).toList()
+          ..sort((a, b) => a.episodeNumber.compareTo(b.episodeNumber));
 
-      // Get total episodes count
+        relatedEpisodes = feedEpisodes
+            .map(
+              (video) => SeasonVideo(
+                id: video.id,
+                title: video.title,
+                description: video.description,
+                duration: video.duration,
+                videoUrl: video.videoUrl,
+                videoId: video.videoId,
+                libraryId: video.libraryId,
+                thumbnailUrl: video.thumbnailUrl,
+                movieId: video.movieId?.id ?? '',
+                seasonId: video.seasonId?.id ?? '',
+                episodeNumber: video.episodeNumber,
+                views: video.views,
+                likes: video.likes,
+                downloadUrl: video.downloadUrls ?? '',
+                likedBy: video.likedBy,
+                isDeleted: video.isDeleted,
+                isSubscribed: video.isSubscribed,
+                isAccess: video.isAccess,
+                createdAt: video.createdAt,
+                updatedAt: video.updatedAt,
+                version: 0,
+              ),
+            )
+            .toList();
+      }
+
       final totalEpisodes = relatedEpisodes.length;
       final currentEpisode = currentVideo.episodeNumber;
+      final isLoadingEpisodes =
+          useSeasonApi && controller.isLoadingSeasonEpisodes.value;
+
+      if (isLoadingEpisodes) {
+        return const _ListBottomSheetShimmer();
+      }
 
       return SingleChildScrollView(
         child: Container(
@@ -194,17 +232,8 @@ class ListBottomSheet extends StatelessWidget {
                                 const SubscriptionBottomSheet(),
                           );
                         } else {
-                          // Navigate to this episode
                           Get.back();
-
-                          // Find the index of this episode in the main list
-                          final episodeIndex = controller.shortsVideosList
-                              .indexWhere((v) => v.id == episode.id);
-
-                          if (episodeIndex != -1) {
-                            // Jump to that page
-                            controller.pageController.jumpToPage(episodeIndex);
-                          }
+                          controller.navigateToSeasonEpisode(episode, index);
                         }
                       },
                       isRunning: isCurrentEpisode,
@@ -229,6 +258,105 @@ class ListBottomSheet extends StatelessWidget {
         ),
       );
     });
+  }
+}
+
+class _ListBottomSheetShimmer extends StatelessWidget {
+  const _ListBottomSheetShimmer();
+
+  BoxDecoration get _sheetDecoration => BoxDecoration(
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(24.r),
+          topRight: Radius.circular(24.r),
+        ),
+        gradient: const LinearGradient(
+          colors: [AppColors.red2, AppColors.red],
+          stops: [0.8, 1.0],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final sheetHeight = MediaQuery.sizeOf(context).height * 0.55;
+
+    return ShimmerBase(
+      baseColor: AppColors.white.withValues(alpha: 0.12),
+      highlightColor: AppColors.white.withValues(alpha: 0.32),
+      child: Container(
+        height: sheetHeight,
+        width: double.infinity,
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
+        decoration: _sheetDecoration,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ShimmerBox(
+                  width: 84.w,
+                  height: 120.h,
+                  borderRadius: BorderRadius.circular(8.r),
+                ),
+                SizedBox(width: 10.w),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ShimmerBox(
+                        width: double.infinity,
+                        height: 20.h,
+                        borderRadius: BorderRadius.circular(6.r),
+                      ),
+                      SizedBox(height: 8.h),
+                      ShimmerBox(
+                        width: 120.w,
+                        height: 12.h,
+                        borderRadius: BorderRadius.circular(4.r),
+                      ),
+                      SizedBox(height: 12.h),
+                      ShimmerBox(
+                        width: 90.w,
+                        height: 24.h,
+                        borderRadius: BorderRadius.circular(12.r),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: 20.h),
+            ShimmerBox(
+              width: 180.w,
+              height: 16.h,
+              borderRadius: BorderRadius.circular(4.r),
+            ),
+            SizedBox(height: 16.h),
+            Expanded(
+              child: GridView.builder(
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: 20,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 5,
+                  crossAxisSpacing: 8.w,
+                  mainAxisSpacing: 8.h,
+                  childAspectRatio: 2,
+                ),
+                itemBuilder: (context, index) {
+                  return ShimmerBox(
+                    width: double.infinity,
+                    height: 36.h,
+                    borderRadius: BorderRadius.circular(8.r),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

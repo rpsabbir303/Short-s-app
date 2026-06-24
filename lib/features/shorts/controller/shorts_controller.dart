@@ -12,6 +12,7 @@ import 'package:testemu/core/services/video_watch_time/video_watch_time_tracker.
 import 'package:testemu/features/download/model/downloaded_video_model.dart';
 import 'package:testemu/features/download/service/download_service.dart';
 import 'package:testemu/features/shorts/model/ad_model.dart';
+import 'package:testemu/features/shorts/model/season_video_details_model.dart';
 import 'package:testemu/features/shorts/model/shorts_video_model.dart';
 import 'package:testemu/features/shorts/repository/shorts_repository.dart';
 import 'package:testemu/features/shorts/widgets/episod_list_bottomsheet.dart';
@@ -30,6 +31,10 @@ class ShortsScontroller extends GetxController {
   RxBool isLoadingVideos = false.obs;
   RxBool hasError = false.obs;
   RxString errorMessage = ''.obs;
+
+  // Season episodes for episode list bottom sheet
+  RxList<SeasonVideo> seasonEpisodes = <SeasonVideo>[].obs;
+  RxBool isLoadingSeasonEpisodes = false.obs;
 
   // Timer for periodic progress saving
   Timer? _progressSaveTimer;
@@ -723,8 +728,58 @@ class ShortsScontroller extends GetxController {
     Get.toNamed(AppRoutes.videoDetail, arguments: {'videoId': movieId});
   }
 
+  Future<void> fetchSeasonEpisodes(String seasonId) async {
+    if (seasonId.isEmpty) {
+      seasonEpisodes.clear();
+      return;
+    }
+
+    isLoadingSeasonEpisodes.value = true;
+    try {
+      final response = await repository.getSeasonVideoDetailsById(seasonId);
+      if (response.success && response.data.isNotEmpty) {
+        final episodes = List<SeasonVideo>.from(response.data)
+          ..sort((a, b) => a.episodeNumber.compareTo(b.episodeNumber));
+        seasonEpisodes.assignAll(episodes);
+      } else {
+        seasonEpisodes.clear();
+      }
+    } catch (e) {
+      printInfo(info: '❌ Error fetching season episodes: $e');
+      seasonEpisodes.clear();
+    } finally {
+      isLoadingSeasonEpisodes.value = false;
+    }
+  }
+
+  void navigateToSeasonEpisode(SeasonVideo episode, int seasonEpisodeIndex) {
+    final feedIndex = shortsVideosList.indexWhere((v) => v.id == episode.id);
+    if (feedIndex != -1) {
+      pageController.jumpToPage(feedIndex);
+      return;
+    }
+
+    Get.toNamed(
+      AppRoutes.episodeShorts,
+      arguments: {
+        'episodes': seasonEpisodes.toList(),
+        'initialIndex': seasonEpisodeIndex,
+      },
+    );
+  }
+
   void showEpisodeListBottomSheet() {
+    final index = currentIndex.value;
+    if (index < 0 || index >= shortsVideosList.length) return;
+
+    final seasonId = shortsVideosList[index].seasonId?.id;
     Get.bottomSheet(isScrollControlled: true, const ListBottomSheet());
+
+    if (seasonId != null && seasonId.isNotEmpty) {
+      fetchSeasonEpisodes(seasonId);
+    } else {
+      seasonEpisodes.clear();
+    }
   }
 
   void showShareBottomSheet() {
