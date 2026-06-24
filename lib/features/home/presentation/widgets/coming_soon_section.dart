@@ -90,7 +90,12 @@ class ComingSoonSection extends StatelessWidget {
             imageUrl:
                 ApiEndPoint.instance.imageUrl + (reminder.thumbnail ?? ''),
             releaseDate: reminder.reminderTime.date,
-            onRemindMeTap: () => controller.onRemindMeTap(reminder.id),
+            isReminded: controller.isReminded(reminder.id),
+            onRemindMeTap: () => controller.onRemindMeTap(
+              reminder.id,
+              reminder.name,
+              reminder.reminderTime,
+            ),
           );
         },
       ),

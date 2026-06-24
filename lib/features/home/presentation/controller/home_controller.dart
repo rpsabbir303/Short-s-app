@@ -18,6 +18,8 @@ import 'package:testemu/features/my_list/presenter/controller/my_list_controller
 import 'package:testemu/features/notifications/data/model/notification_model.dart';
 import 'package:testemu/features/notifications/presentation/controller/notifications_controller.dart';
 import 'package:testemu/features/profile/presentation/controller/profile_controller.dart';
+import 'package:testemu/core/services/reminder/local_reminder_model.dart';
+import 'package:testemu/core/services/reminder/reminder_local_service.dart';
 import 'package:testemu/core/utils/app_snackbar.dart';
 
 class HomeController extends GetxController {
@@ -53,6 +55,9 @@ class HomeController extends GetxController {
   Timer? _autoScrollTimer;
   final RxBool isUserScrolling = false.obs;
   final RxSet<String> bookmarkedMovies = <String>{}.obs;
+  final RxSet<String> remindedItems = <String>{}.obs;
+
+  final ReminderLocalService _reminderLocal = ReminderLocalService.instance;
 
   // Categories
   final List<Category> categories = RxList<Category>();
@@ -90,6 +95,7 @@ class HomeController extends GetxController {
     getTrailers();
     getMovies();
     getReminders();
+    _loadLocalReminders();
     _connectSocket();
     // Reactive listening for profile data
     ever(profileController.profileModel, (profile) {
@@ -454,11 +460,56 @@ class HomeController extends GetxController {
     );
   }
 
-  void onRemindMeTap(String title) {
-    AppSnackBar.show(
-      'Reminder Set',
-      'You will be notified when $title is available',
-    );
+  void onRemindMeTap(String reminderId, String title, DateTime reminderTime) {
+    _toggleReminder(reminderId, title, reminderTime);
+  }
+
+  bool isReminded(String reminderId) => remindedItems.contains(reminderId);
+
+  Future<void> _loadLocalReminders() async {
+    try {
+      await _reminderLocal.rescheduleAll();
+      final saved = await _reminderLocal.loadReminders();
+      remindedItems
+        ..clear()
+        ..addAll(saved.map((r) => r.id));
+    } catch (e) {
+      appLog(e, source: 'HomeController._loadLocalReminders');
+    }
+  }
+
+  Future<void> _toggleReminder(
+    String reminderId,
+    String title,
+    DateTime reminderTime,
+  ) async {
+    final wasReminded = remindedItems.contains(reminderId);
+    try {
+      if (wasReminded) {
+        await _reminderLocal.removeReminder(reminderId);
+        remindedItems.remove(reminderId);
+        AppSnackBar.show(
+          'Reminder Removed',
+          'You will no longer be notified about $title',
+        );
+      } else {
+        await _reminderLocal.setReminder(
+          LocalReminder(
+            id: reminderId,
+            title: title,
+            reminderTime: reminderTime,
+          ),
+        );
+        remindedItems.add(reminderId);
+        AppSnackBar.success(
+          'Reminder Set',
+          'You will be notified when $title is available',
+        );
+      }
+    } catch (e) {
+      appLog(e, source: 'HomeController._toggleReminder');
+      AppSnackBar.error('Error', 'Failed to update reminder');
+    }
   }
 
   void setStickyState(bool isSticky) {

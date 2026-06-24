@@ -9,6 +9,7 @@ class ComingSoonCard extends StatelessWidget {
   final String releaseDate;
   final VoidCallback? onTap;
   final VoidCallback? onRemindMeTap;
+  final bool isReminded;
   final double? width;
   final double? height;
 
@@ -19,6 +20,7 @@ class ComingSoonCard extends StatelessWidget {
     required this.releaseDate,
     this.onTap,
     this.onRemindMeTap,
+    this.isReminded = false,
     this.width,
     this.height,
   });
@@ -125,25 +127,35 @@ class ComingSoonCard extends StatelessWidget {
             // Remind Me button
             GestureDetector(
               onTap: onRemindMeTap,
+              behavior: HitTestBehavior.opaque,
               child: Container(
                 width: double.infinity,
                 padding: EdgeInsets.symmetric(vertical: 8.h),
                 decoration: BoxDecoration(
-                  color: AppColors.red,
+                  color: isReminded ? AppColors.transparent : AppColors.red,
                   borderRadius: BorderRadius.circular(30.r),
-                  gradient: LinearGradient(
-                    colors: [AppColors.red2, AppColors.red],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
+                  gradient: isReminded
+                      ? null
+                      : const LinearGradient(
+                          colors: [AppColors.red2, AppColors.red],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                  border: isReminded
+                      ? Border.all(color: AppColors.red, width: 1)
+                      : null,
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.alarm, color: AppColors.white, size: 14.sp),
+                    Icon(
+                      isReminded ? Icons.notifications_active : Icons.alarm,
+                      color: AppColors.white,
+                      size: 14.sp,
+                    ),
                     4.horizontalSpace,
                     Text(
-                      'Remind Me',
+                      isReminded ? 'Reminded' : 'Remind Me',
                       style: TextStyle(
                         color: AppColors.white,
                         fontSize: 11.sp,

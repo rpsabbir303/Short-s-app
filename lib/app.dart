@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'core/config/navigation/app_navigation_keys.dart';
 import 'core/config/route/app_routes.dart';
 import 'core/config/theme/light_theme.dart';
 
@@ -20,6 +21,7 @@ class MyApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         useInheritedMediaQuery: true,
         navigatorKey: Get.key,
+        scaffoldMessengerKey: rootScaffoldMessengerKey,
         //showPerformanceOverlay:true, // ✅ Performance testing এর জন্য enable করা হয়েছে
         //locale: DevicePreview.locale(context),
         //builder: DevicePreview.appBuilder,

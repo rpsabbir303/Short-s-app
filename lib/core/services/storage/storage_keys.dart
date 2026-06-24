@@ -14,4 +14,7 @@ class LocalStorageKeys {
   static const String fcmToken = "fcmToken";
   static const String isSubscribed = "isSubscribed";
   static const String isGuest = "isGuest";
+
+  /// Locally saved coming-soon reminders (no API subscribe).
+  static const String localReminders = "localReminders";
 }

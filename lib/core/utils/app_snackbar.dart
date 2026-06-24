@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:testemu/core/config/navigation/app_navigation_keys.dart';
 import 'package:testemu/core/constants/app_colors.dart';
 
 enum _SnackBarVariant { success, error, info }
@@ -85,57 +86,78 @@ class AppSnackBar {
     double? borderRadius,
     bool showProgressIndicator = false,
   }) {
-    final backgroundColor = switch (variant) {
-      _SnackBarVariant.success => AppColors.snackbarSuccess,
-      _SnackBarVariant.error => AppColors.snackbarError,
-      _SnackBarVariant.info => AppColors.persianGreen,
-    };
+    void showSnackbar() {
+      final messenger = rootScaffoldMessengerKey.currentState;
+      if (messenger == null) return;
 
-    final radius = borderRadius ?? _defaultRadius;
+      final backgroundColor = switch (variant) {
+        _SnackBarVariant.success => AppColors.snackbarSuccess,
+        _SnackBarVariant.error => AppColors.snackbarError,
+        _SnackBarVariant.info => AppColors.persianGreen,
+      };
 
-    Get.snackbar(
-      title,
-      message,
-      snackPosition: snackPosition,
-      snackStyle: SnackStyle.FLOATING,
-      backgroundColor: backgroundColor,
-      colorText: AppColors.white,
-      duration: duration,
-      margin: margin ?? _defaultMargin,
-      borderRadius: radius,
-      isDismissible: true,
-      dismissDirection: DismissDirection.horizontal,
-      showProgressIndicator: showProgressIndicator,
-      progressIndicatorValueColor:
-          const AlwaysStoppedAnimation<Color>(AppColors.white),
-      animationDuration: const Duration(milliseconds: 450),
-      forwardAnimationCurve: Curves.easeOutCubic,
-      reverseAnimationCurve: Curves.easeInCubic,
-      boxShadows: [
-        BoxShadow(
-          color: backgroundColor.withValues(alpha: 0.35),
-          blurRadius: 16,
-          offset: const Offset(0, 6),
-        ),
-      ],
-      titleText: Text(
-        title,
-        style: const TextStyle(
-          color: AppColors.white,
-          fontSize: 15,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.2,
-        ),
-      ),
-      messageText: Text(
-        message,
-        style: TextStyle(
-          color: AppColors.white.withValues(alpha: 0.95),
-          fontSize: 13,
-          fontWeight: FontWeight.w400,
-          height: 1.35,
-        ),
-      ),
-    );
+      final radius = borderRadius ?? _defaultRadius;
+      final resolvedMargin = margin ?? _defaultMargin;
+
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            behavior: SnackBarBehavior.floating,
+            duration: duration,
+            backgroundColor: backgroundColor,
+            margin: snackPosition == SnackPosition.TOP
+                ? EdgeInsets.only(
+                    left: resolvedMargin.left,
+                    right: resolvedMargin.right,
+                    top: resolvedMargin.vertical,
+                  )
+                : EdgeInsets.only(
+                    left: resolvedMargin.left,
+                    right: resolvedMargin.right,
+                    bottom: resolvedMargin.vertical,
+                  ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(radius),
+            ),
+            elevation: 8,
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    color: AppColors.white,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.2,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  message,
+                  style: TextStyle(
+                    color: AppColors.white.withValues(alpha: 0.95),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w400,
+                    height: 1.35,
+                  ),
+                ),
+                if (showProgressIndicator) ...[
+                  const SizedBox(height: 8),
+                  const LinearProgressIndicator(
+                    valueColor:
+                        AlwaysStoppedAnimation<Color>(AppColors.white),
+                    backgroundColor: Colors.white24,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        );
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) => showSnackbar());
   }
 }

@@ -1,13 +1,33 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:timezone/data/latest_all.dart' as tz_data;
+import 'package:timezone/timezone.dart' as tz;
 
 class NotificationService {
   static final FlutterLocalNotificationsPlugin _notifications =
       FlutterLocalNotificationsPlugin();
 
-  /// 🔹 Call this from main()
+  static bool _timeZoneReady = false;
+
+  /// Initialize timezone data (call before [init]).
+  static Future<void> initTimeZone() async {
+    if (_timeZoneReady) return;
+    tz_data.initializeTimeZones();
+    try {
+      final timeZoneName = await FlutterTimezone.getLocalTimezone();
+      tz.setLocalLocation(tz.getLocation(timeZoneName));
+    } catch (e) {
+      debugPrint('⚠️ Timezone fallback to UTC: $e');
+      tz.setLocalLocation(tz.UTC);
+    }
+    _timeZoneReady = true;
+  }
+
+  /// Call this from main()
   static Future<void> init() async {
+    await initTimeZone();
     await _initLocalNotification();
     await _initFirebaseNotification();
   }
@@ -34,13 +54,13 @@ class NotificationService {
       onDidReceiveNotificationResponse: _onNotificationTapped,
     );
 
-    await _createAndroidChannel();
+    await _createAndroidChannels();
 
     debugPrint('✅ Local notification initialized');
   }
 
-  static Future<void> _createAndroidChannel() async {
-    const AndroidNotificationChannel channel = AndroidNotificationChannel(
+  static Future<void> _createAndroidChannels() async {
+    const AndroidNotificationChannel highChannel = AndroidNotificationChannel(
       'high_importance_channel',
       'High Importance Notifications',
       description: 'Used for important notifications',
@@ -49,24 +69,36 @@ class NotificationService {
       enableVibration: true,
     );
 
-    await _notifications
+    const AndroidNotificationChannel reminderChannel =
+        AndroidNotificationChannel(
+      'reminder_channel',
+      'Release Reminders',
+      description: 'Notifications when coming soon content is available',
+      importance: Importance.high,
+      playSound: true,
+      enableVibration: true,
+    );
+
+    final androidPlugin = _notifications
         .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>()
-        ?.createNotificationChannel(channel);
+            AndroidFlutterLocalNotificationsPlugin>();
+
+    await androidPlugin?.createNotificationChannel(highChannel);
+    await androidPlugin?.createNotificationChannel(reminderChannel);
+
+    await androidPlugin?.requestExactAlarmsPermission();
   }
 
   /// ---------------- FIREBASE NOTIFICATION ----------------
   static Future<void> _initFirebaseNotification() async {
     final FirebaseMessaging messaging = FirebaseMessaging.instance;
 
-    /// 🔹 iOS permission (MANDATORY)
     await messaging.requestPermission(
       alert: true,
       badge: true,
       sound: true,
     );
 
-    /// 🔹 Foreground notification allow (iOS)
     await FirebaseMessaging.instance
         .setForegroundNotificationPresentationOptions(
       alert: true,
@@ -74,7 +106,6 @@ class NotificationService {
       sound: true,
     );
 
-    /// Foreground message handled by FCMService - avoid duplicate notification
     debugPrint('✅ Firebase notification initialized');
   }
 
@@ -96,8 +127,7 @@ class NotificationService {
       icon: '@mipmap/ic_launcher',
     );
 
-    const DarwinNotificationDetails iosDetails =
-        DarwinNotificationDetails(
+    const DarwinNotificationDetails iosDetails = DarwinNotificationDetails(
       presentAlert: true,
       presentSound: true,
       presentBadge: true,
@@ -109,15 +139,72 @@ class NotificationService {
     );
 
     await _notifications.show(
-  id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
-  title: title ?? 'New Notification',
-  body: body ?? '',
-  notificationDetails: details,
-  payload: data?.toString(),
-);
-
+      id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
+      title: title ?? 'New Notification',
+      body: body ?? '',
+      notificationDetails: details,
+      payload: data?.toString(),
+    );
 
     debugPrint('📬 Local notification shown');
+  }
+
+  /// Schedule a release reminder at [scheduledAt].
+  static Future<void> scheduleReminder({
+    required int id,
+    required String title,
+    required DateTime scheduledAt,
+  }) async {
+    if (!_timeZoneReady) {
+      await initTimeZone();
+    }
+
+    if (!scheduledAt.isAfter(DateTime.now())) {
+      debugPrint('⏭️ Skipping past reminder: $title');
+      return;
+    }
+
+    const AndroidNotificationDetails androidDetails =
+        AndroidNotificationDetails(
+      'reminder_channel',
+      'Release Reminders',
+      channelDescription: 'Notifications when coming soon content is available',
+      importance: Importance.high,
+      priority: Priority.high,
+      playSound: true,
+      enableVibration: true,
+      icon: '@mipmap/ic_launcher',
+    );
+
+    const DarwinNotificationDetails iosDetails = DarwinNotificationDetails(
+      presentAlert: true,
+      presentSound: true,
+      presentBadge: true,
+    );
+
+    const NotificationDetails details = NotificationDetails(
+      android: androidDetails,
+      iOS: iosDetails,
+    );
+
+    final tzScheduled = tz.TZDateTime.from(scheduledAt, tz.local);
+
+    await _notifications.zonedSchedule(
+      id: id,
+      title: '$title is now available!',
+      body: 'Tap to watch now',
+      scheduledDate: tzScheduled,
+      notificationDetails: details,
+      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+    );
+
+    debugPrint('⏰ Reminder scheduled for $title at $scheduledAt');
+  }
+
+  /// Cancel a scheduled reminder notification.
+  static Future<void> cancelReminder(int id) async {
+    await _notifications.cancel(id: id);
+    debugPrint('🗑️ Cancelled reminder notification id=$id');
   }
 
   /// ---------------- TAP HANDLER ----------------
@@ -125,125 +212,3 @@ class NotificationService {
     debugPrint('🔔 Notification tapped: ${response.payload}');
   }
 }
-
-
-
-// import 'package:flutter/foundation.dart';
-// import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-
-// /// Local notification display for foreground FCM messages.
-// /// Handles Android notification channel and iOS permission.
-// class NotificationService {
-//   static final FlutterLocalNotificationsPlugin _notifications =
-//       FlutterLocalNotificationsPlugin();
-
-//   /// Initialize local notifications (call after WidgetsBinding, e.g. in main).
-//   static Future<void> initLocalNotification() async {
-//     try {
-//       const AndroidInitializationSettings androidSettings =
-//           AndroidInitializationSettings('@mipmap/ic_launcher');
-
-//       const DarwinInitializationSettings iosSettings =
-//           DarwinInitializationSettings(
-//         requestAlertPermission: true,
-//         requestBadgePermission: true,
-//         requestSoundPermission: true,
-//       );
-
-//       const InitializationSettings initSettings = InitializationSettings(
-//         android: androidSettings,
-//         iOS: iosSettings,
-//       );
-
-//       await _notifications.initialize(
-//         settings: initSettings,
-//         onDidReceiveNotificationResponse: _onNotificationTapped,
-//       );
-
-//       await _createAndroidNotificationChannel();
-
-//       if (kDebugMode) {
-//         debugPrint('✅ Notification Service initialized');
-//       }
-//     } catch (e) {
-//       if (kDebugMode) {
-//         debugPrint('❌ Notification Service Error: $e');
-//       }
-//     }
-//   }
-
-//   static Future<void> _createAndroidNotificationChannel() async {
-//     const AndroidNotificationChannel channel = AndroidNotificationChannel(
-//       'high_importance_channel',
-//       'High Importance Notifications',
-//       description: 'This channel is used for important notifications.',
-//       importance: Importance.high,
-//       enableVibration: true,
-//       playSound: true,
-//     );
-
-//     await _notifications
-//         .resolvePlatformSpecificImplementation<
-//             AndroidFlutterLocalNotificationsPlugin>()
-//         ?.createNotificationChannel(channel);
-//   }
-
-//   /// Show local notification (e.g. when FCM message received in foreground).
-//   static Future<void> showNotification(Map<String, dynamic> payload) async {
-//     try {
-//       const AndroidNotificationDetails androidDetails =
-//           AndroidNotificationDetails(
-//         'high_importance_channel',
-//         'High Importance Notifications',
-//         channelDescription:
-//             'This channel is used for important notifications.',
-//         importance: Importance.high,
-//         priority: Priority.high,
-//         enableVibration: true,
-//         playSound: true,
-//         icon: '@mipmap/ic_launcher',
-//       );
-
-//       const DarwinNotificationDetails iosDetails = DarwinNotificationDetails(
-//         presentAlert: true,
-//         presentBadge: true,
-//         presentSound: true,
-//       );
-
-//       const NotificationDetails notificationDetails = NotificationDetails(
-//         android: androidDetails,
-//         iOS: iosDetails,
-//       );
-
-//       final int id = DateTime.now().millisecondsSinceEpoch ~/ 1000;
-//       final String title = payload['message']?.toString() ?? 'New Notification';
-//       final String body = payload['type']?.toString() ?? '';
-//       final String? payloadStr = payload['data'] != null
-//           ? payload['data'].toString()
-//           : null;
-
-//       await _notifications.show(
-//         id: id,
-//         title: title,
-//         body: body,
-//         notificationDetails: notificationDetails,
-//         payload: payloadStr,
-//       );
-
-//       if (kDebugMode) {
-//         debugPrint('📬 Local notification shown');
-//       }
-//     } catch (e) {
-//       if (kDebugMode) {
-//         debugPrint('❌ Show notification error: $e');
-//       }
-//     }
-//   }
-
-//   static void _onNotificationTapped(NotificationResponse response) {
-//     if (kDebugMode) {
-//       debugPrint('🔔 Notification tapped: ${response.payload}');
-//     }
-//     // TODO: Navigate based on payload if needed
-//   }
-// }
