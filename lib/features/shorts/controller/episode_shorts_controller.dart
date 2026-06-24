@@ -13,6 +13,7 @@ import 'package:testemu/features/shorts/model/season_video_details_model.dart';
 import 'package:testemu/features/shorts/repository/shorts_repository.dart';
 import 'package:testemu/core/utils/app_snackbar.dart';
 import 'package:testemu/features/shorts/widgets/episode_list_bottomsheet.dart';
+import 'package:testemu/features/shorts/controller/video_controls_manager.dart';
 import 'package:testemu/features/shorts/widgets/share_bottom_sheet.dart';
 import 'package:video_player/video_player.dart';
 
@@ -23,6 +24,7 @@ class EpisodeShortsController extends GetxController {
   final DownloadService downloadService = DownloadService.instance;
   final VideoProgressService progressService = VideoProgressService.instance;
   final VideoWatchTimeTracker _watchTimeTracker = VideoWatchTimeTracker();
+  late final VideoControlsManager _controlsManager;
 
   // Episode videos data
   late List<SeasonVideo> episodeVideos;
@@ -108,9 +110,32 @@ class EpisodeShortsController extends GetxController {
     return _playingStates[index] ?? false;
   }
 
+  bool get showControls => _controlsManager.showControls;
+
+  void onVideoAreaTap() {
+    final index = currentIndex.value;
+    _controlsManager.onVideoAreaTap(
+      isPlaying: isVideoPlaying(index),
+      togglePlayPause: togglePlayPause,
+    );
+  }
+
+  void onControlsInteraction() {
+    _controlsManager.onControlsInteraction(
+      isPlaying: isVideoPlaying(currentIndex.value),
+    );
+  }
+
+  void _resumeControlsAfterOverlay() {
+    if (isVideoPlaying(currentIndex.value)) {
+      _controlsManager.showAndScheduleHide(isPlaying: true);
+    }
+  }
+
   @override
   void onInit() {
     super.onInit();
+    _controlsManager = VideoControlsManager(onChanged: update);
 
     // Get arguments from navigation
     final args = Get.arguments as Map<String, dynamic>;
@@ -358,6 +383,7 @@ class EpisodeShortsController extends GetxController {
 
       // Start periodic progress saving
       _startProgressSaveTimer(index);
+      _controlsManager.onPlaybackStateChanged(isPlaying: true);
     }
   }
 
@@ -371,6 +397,9 @@ class EpisodeShortsController extends GetxController {
 
       // Stop periodic progress saving
       _stopProgressSaveTimer();
+      if (index == currentIndex.value) {
+        _controlsManager.onPlaybackStateChanged(isPlaying: false);
+      }
     }
   }
 
@@ -385,10 +414,12 @@ class EpisodeShortsController extends GetxController {
         _stopProgressSaveTimer();
         // Save progress when manually paused
         _saveVideoProgress(index);
+        _controlsManager.onPlaybackStateChanged(isPlaying: false);
       } else {
         controller.play();
         _playingStates[index] = true;
         _startProgressSaveTimer(index);
+        _controlsManager.onPlaybackStateChanged(isPlaying: true);
       }
       update();
     }
@@ -544,7 +575,9 @@ class EpisodeShortsController extends GetxController {
   }
 
   void showEpisodeListBottomSheet() {
-    Get.bottomSheet(isScrollControlled: true, const EpisodeListBottomSheet());
+    onControlsInteraction();
+    Get.bottomSheet(isScrollControlled: true, const EpisodeListBottomSheet())
+        .whenComplete(_resumeControlsAfterOverlay);
   }
 
   void showShareBottomSheet() {
@@ -552,6 +585,7 @@ class EpisodeShortsController extends GetxController {
     if (index >= 0 && index < episodeVideos.length) {
       final videoItem = episodeVideos[index];
 
+      onControlsInteraction();
       Get.bottomSheet(
         isScrollControlled: true,
         ShareBottomSheet(
@@ -559,7 +593,7 @@ class EpisodeShortsController extends GetxController {
           title: videoItem.title,
           thumbnailUrl: videoItem.thumbnailUrl,
         ),
-      );
+      ).whenComplete(_resumeControlsAfterOverlay);
     }
   }
 
@@ -808,6 +842,7 @@ class EpisodeShortsController extends GetxController {
     unawaited(_finalizeWatchTime());
     _saveVideoProgress(currentIndex.value);
     _stopProgressSaveTimer();
+    _controlsManager.dispose();
 
     for (var controller in _videoControllers.values) {
       controller.dispose();

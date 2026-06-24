@@ -17,6 +17,7 @@ import 'package:testemu/features/shorts/model/shorts_video_model.dart';
 import 'package:testemu/features/shorts/repository/shorts_repository.dart';
 import 'package:testemu/features/shorts/widgets/episod_list_bottomsheet.dart';
 import 'package:testemu/core/utils/app_snackbar.dart';
+import 'package:testemu/features/shorts/controller/video_controls_manager.dart';
 import 'package:testemu/features/shorts/widgets/share_bottom_sheet.dart';
 import 'package:video_player/video_player.dart';
 
@@ -25,6 +26,7 @@ class ShortsScontroller extends GetxController {
   final DownloadService downloadService = DownloadService.instance;
   final VideoProgressService progressService = VideoProgressService.instance;
   final VideoWatchTimeTracker _watchTimeTracker = VideoWatchTimeTracker();
+  late final VideoControlsManager _controlsManager;
 
   // API data
   RxList<ShortsVideoItem> shortsVideosList = <ShortsVideoItem>[].obs;
@@ -125,9 +127,32 @@ class ShortsScontroller extends GetxController {
     return _playingStates[index] ?? false;
   }
 
+  bool get showControls => _controlsManager.showControls;
+
+  void onVideoAreaTap() {
+    final index = currentIndex.value;
+    _controlsManager.onVideoAreaTap(
+      isPlaying: isVideoPlaying(index),
+      togglePlayPause: togglePlayPause,
+    );
+  }
+
+  void onControlsInteraction() {
+    _controlsManager.onControlsInteraction(
+      isPlaying: isVideoPlaying(currentIndex.value),
+    );
+  }
+
+  void _resumeControlsAfterOverlay() {
+    if (isVideoPlaying(currentIndex.value)) {
+      _controlsManager.showAndScheduleHide(isPlaying: true);
+    }
+  }
+
   @override
   void onInit() {
     super.onInit();
+    _controlsManager = VideoControlsManager(onChanged: update);
     printInfo(info: 'ShortsScontroller initialized');
     pageController = PageController(initialPage: 0);
 
@@ -480,6 +505,7 @@ class ShortsScontroller extends GetxController {
 
       // Start periodic progress saving
       _startProgressSaveTimer(index);
+      _controlsManager.onPlaybackStateChanged(isPlaying: true);
     }
   }
 
@@ -493,6 +519,9 @@ class ShortsScontroller extends GetxController {
 
       // Stop periodic progress saving
       _stopProgressSaveTimer();
+      if (index == currentIndex.value) {
+        _controlsManager.onPlaybackStateChanged(isPlaying: false);
+      }
     }
   }
 
@@ -507,10 +536,12 @@ class ShortsScontroller extends GetxController {
         _stopProgressSaveTimer();
         // Save progress when manually paused
         _saveVideoProgress(index);
+        _controlsManager.onPlaybackStateChanged(isPlaying: false);
       } else {
         controller.play();
         _playingStates[index] = true;
         _startProgressSaveTimer(index);
+        _controlsManager.onPlaybackStateChanged(isPlaying: true);
       }
       update();
     }
@@ -772,8 +803,10 @@ class ShortsScontroller extends GetxController {
     final index = currentIndex.value;
     if (index < 0 || index >= shortsVideosList.length) return;
 
+    onControlsInteraction();
     final seasonId = shortsVideosList[index].seasonId?.id;
-    Get.bottomSheet(isScrollControlled: true, const ListBottomSheet());
+    Get.bottomSheet(isScrollControlled: true, const ListBottomSheet())
+        .whenComplete(_resumeControlsAfterOverlay);
 
     if (seasonId != null && seasonId.isNotEmpty) {
       fetchSeasonEpisodes(seasonId);
@@ -787,7 +820,7 @@ class ShortsScontroller extends GetxController {
     if (index >= 0 && index < shortsVideosList.length) {
       final videoItem = shortsVideosList[index];
 
-      // Show the ShareBottomSheet widget
+      onControlsInteraction();
       Get.bottomSheet(
         isScrollControlled: true,
         ShareBottomSheet(
@@ -795,7 +828,7 @@ class ShortsScontroller extends GetxController {
           title: videoItem.title,
           thumbnailUrl: videoItem.thumbnailUrl,
         ),
-      );
+      ).whenComplete(_resumeControlsAfterOverlay);
     }
   }
 
@@ -1111,6 +1144,7 @@ class ShortsScontroller extends GetxController {
     unawaited(_finalizeWatchTime());
     _saveVideoProgress(currentIndex.value);
     _stopProgressSaveTimer();
+    _controlsManager.dispose();
 
     // Dispose all video controllers
     for (var controller in _videoControllers.values) {

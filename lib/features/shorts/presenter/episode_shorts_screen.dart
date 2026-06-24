@@ -71,159 +71,84 @@ class EpisodeVideoPlayer extends StatelessWidget {
         final hasError = controller.hasVideoError(index);
         final isPlaying = controller.isVideoPlaying(index);
 
-        return GestureDetector(
-          onTap: () => controller.togglePlayPause(),
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              /// Background video with shimmer
-              isLoading
-                  ? const VideoPlayerShimmer()
-                  : hasError
-                  ? const Center(
-                      child: Text(
-                        "Error loading video",
-                        style: TextStyle(color: Colors.white),
-                      ),
-                    )
-                  : videoController != null &&
-                        videoController.value.isInitialized
-                  ? SizedBox.expand(
-                      child: FittedBox(
-                        fit: BoxFit.cover,
-                        child: SizedBox(
-                          width: videoController.value.size.width,
-                          height: videoController.value.size.height,
-                          child: VideoPlayer(videoController),
-                        ),
-                      ),
-                    )
-                  : const Center(child: CircularProgressIndicator()),
+        final showControls = controller.showControls;
 
-              /// Play icon overlay
-              if (!isPlaying && !isLoading && !hasError)
-                const Icon(Icons.play_arrow, size: 64, color: Colors.white),
-
-              /// 🔥 Gradient Shadow from bottom
-              Positioned(
-                bottom: 0,
-                left: 0,
-                right: 0,
-                child: RepaintBoundary(
-                  child: Container(
-                    height: 550.h,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.bottomCenter,
-                        end: Alignment.topCenter,
-                        colors: [
-                          Colors.black.withValues(alpha: .8),
-                          Colors.black.withValues(alpha: .5),
-                          Colors.transparent,
-                        ],
-                      ),
-                    ),
-                  ),
+        Widget buildVideoContent() {
+          if (isLoading) {
+            return const VideoPlayerShimmer();
+          }
+          if (hasError) {
+            return const Center(
+              child: Text(
+                "Error loading video",
+                style: TextStyle(color: Colors.white),
+              ),
+            );
+          }
+          if (videoController != null && videoController.value.isInitialized) {
+            return SizedBox.expand(
+              child: FittedBox(
+                fit: BoxFit.cover,
+                child: SizedBox(
+                  width: videoController.value.size.width,
+                  height: videoController.value.size.height,
+                  child: VideoPlayer(videoController),
                 ),
               ),
+            );
+          }
+          return const Center(child: CircularProgressIndicator());
+        }
 
-              /// Texts + Progress bar
-              if (!isLoading && !hasError && videoController != null)
-                Positioned(
-                  bottom: 110.h,
-                  left: 20,
-                  right: 20,
-                  child: RepaintBoundary(
-                    child: Builder(
-                      builder: (context) {
-                        final metadata = index < controller.videoMetadata.length
-                            ? controller.videoMetadata[index]
-                            : null;
+        return Stack(
+          alignment: Alignment.center,
+          children: [
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => controller.onVideoAreaTap(),
+                child: buildVideoContent(),
+              ),
+            ),
 
-                        if (metadata == null) return const SizedBox.shrink();
+            if (!isPlaying && !isLoading && !hasError)
+              const IgnorePointer(
+                child: Icon(Icons.play_arrow, size: 64, color: Colors.white),
+              ),
 
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            /// Title
-                            CommonText(
-                              text: metadata['title'] ?? '',
-                              fontSize: 16.sp,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.background,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            SizedBox(height: 4.h),
-
-                            /// Description
-                            SizedBox(
-                              width: 300.w,
-                              child: CommonText(
-                                textAlign: TextAlign.justify,
-                                text: metadata['description'] ?? '',
-                                fontSize: 12.sp,
-                                fontWeight: FontWeight.w400,
-                                color: AppColors.background.withValues(
-                                  alpha: .7,
-                                ),
-                                maxLines: 3,
-                                overflow: TextOverflow.ellipsis,
-                                bottom: 10.h,
-                              ),
-                            ),
-
-                            /// Episode Badge
-                            Row(
-                              children: [
-                                CommonImage(
-                                  imageSrc: AppIcons.icList,
-                                  width: 16,
-                                ),
-                                const SizedBox(width: 8),
-                                CommonText(
-                                  text:
-                                      "EP.${metadata['episodeNumber'] ?? '1'}",
-                                  fontSize: 18.sp,
-                                  fontWeight: FontWeight.w500,
-                                  color: AppColors.white,
-                                ),
+            AnimatedOpacity(
+              opacity: showControls ? 1.0 : 0.0,
+              duration: const Duration(milliseconds: 250),
+              child: IgnorePointer(
+                child: Stack(
+                  children: [
+                    Positioned(
+                      bottom: 0,
+                      left: 0,
+                      right: 0,
+                      child: RepaintBoundary(
+                        child: Container(
+                          height: 550.h,
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.bottomCenter,
+                              end: Alignment.topCenter,
+                              colors: [
+                                Colors.black.withValues(alpha: .8),
+                                Colors.black.withValues(alpha: .5),
+                                Colors.transparent,
                               ],
                             ),
-
-                            /// Progress Bar
-                            SizedBox(
-                              height: 16.h,
-                              child: VideoProgressIndicator(
-                                videoController,
-                                allowScrubbing: true,
-                                colors: VideoProgressColors(
-                                  playedColor: AppColors.red2,
-                                  bufferedColor: Colors.grey.withValues(
-                                    alpha: .5,
-                                  ),
-                                  backgroundColor: Colors.grey,
-                                ),
-                              ),
-                            ),
-                          ],
-                        );
-                      },
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-
-              /// Right side action buttons
-              Positioned(
-                bottom: 146.h,
-                right: 10,
-                child: RepaintBoundary(
-                  child: Column(
-                    spacing: 18.h,
-                    children: [
-                      RepaintBoundary(
-                        child: InkWell(
-                          onTap: () => controller.showEpisodeListBottomSheet(),
+                    if (!isLoading && !hasError && videoController != null)
+                      Positioned(
+                        bottom: 110.h,
+                        left: 20,
+                        right: 20,
+                        child: RepaintBoundary(
                           child: Builder(
                             builder: (context) {
                               final metadata =
@@ -231,122 +156,242 @@ class EpisodeVideoPlayer extends StatelessWidget {
                                   ? controller.videoMetadata[index]
                                   : null;
 
-                              return Container(
-                                width: 56,
-                                height: 56,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: Colors.white,
-                                    width: 2,
+                              if (metadata == null) {
+                                return const SizedBox.shrink();
+                              }
+
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  CommonText(
+                                    text: metadata['title'] ?? '',
+                                    fontSize: 16.sp,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.background,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                ),
-                                child: CommonImage(
-                                  fill: BoxFit.cover,
-                                  borderRadius: 28,
-                                  imageSrc:
-                                      metadata?['thumbnailUrl'] ??
-                                      "https://cdn.pixabay.com/photo/2025/08/09/18/23/knight-9765068_640.jpg",
-                                  width: 56,
-                                  height: 56,
-                                ),
+                                  SizedBox(height: 4.h),
+                                  SizedBox(
+                                    width: 300.w,
+                                    child: CommonText(
+                                      textAlign: TextAlign.justify,
+                                      text: metadata['description'] ?? '',
+                                      fontSize: 12.sp,
+                                      fontWeight: FontWeight.w400,
+                                      color: AppColors.background.withValues(
+                                        alpha: .7,
+                                      ),
+                                      maxLines: 3,
+                                      overflow: TextOverflow.ellipsis,
+                                      bottom: 10.h,
+                                    ),
+                                  ),
+                                  Row(
+                                    children: [
+                                      CommonImage(
+                                        imageSrc: AppIcons.icList,
+                                        width: 16,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      CommonText(
+                                        text:
+                                            "EP.${metadata['episodeNumber'] ?? '1'}",
+                                        fontSize: 18.sp,
+                                        fontWeight: FontWeight.w500,
+                                        color: AppColors.white,
+                                      ),
+                                    ],
+                                  ),
+                                  SizedBox(height: 16.h),
+                                ],
                               );
                             },
                           ),
                         ),
                       ),
-                      RepaintBoundary(
-                        child: ReelButton(
-                          imgPath: AppIcons.icStar,
-                          text:
-                              "${(controller.videoMetadata[index]['likes'] ?? '0')} likes",
-                          onTap: () async =>
-                              await controller.toggleLikeVideo(index),
-                        ),
-                      ),
-                      RepaintBoundary(
-                        child: ReelButton(
-                          imgPath: AppIcons.icList,
-                          text: "List",
-                          onTap: () => controller.showEpisodeListBottomSheet(),
-                        ),
-                      ),
-                      RepaintBoundary(
-                        child: ReelButton(
-                          imgPath: AppIcons.icShare,
-                          text: "Share",
-                          onTap: () => controller.showShareBottomSheet(),
-                        ),
-                      ),
-                      if (LocalStorage.isSubscribed)
-                        Obx(() {
-                          final isDownloading = controller.isDownloading.value;
-                          final progress = controller.downloadProgress.value;
+                  ],
+                ),
+              ),
+            ),
 
-                          return InkWell(
-                            onTap: isDownloading
-                                ? null
-                                : () => controller.downloadCurrentVideo(),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              spacing: 4.h,
-                              children: [
-                                SizedBox(
-                                  width: 40.w,
-                                  height: 40.w,
-                                  child: Stack(
-                                    alignment: Alignment.center,
-                                    children: [
-                                      if (isDownloading)
-                                        SizedBox(
-                                          width: 40.w,
-                                          height: 40.w,
-                                          child: CircularProgressIndicator(
-                                            value: progress,
-                                            strokeWidth: 2.5,
-                                            backgroundColor: AppColors.white
-                                                .withOpacity(0.3),
-                                            valueColor:
-                                                const AlwaysStoppedAnimation<
-                                                  Color
-                                                >(AppColors.red2),
-                                          ),
-                                        ),
-                                      CommonImage(
-                                        imageColor: isDownloading
-                                            ? AppColors.red2
-                                            : AppColors.background,
-                                        imageSrc: AppIcons.icDownload,
-                                        width: 24.w,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                CommonText(
-                                  text: isDownloading
-                                      ? "${(progress * 100).toInt()}%"
-                                      : "Download",
-                                  fontSize: 14.h,
-                                  fontWeight: FontWeight.w600,
-                                  color: isDownloading
-                                      ? AppColors.red2
-                                      : AppColors.background,
-                                ),
-                              ],
-                            ),
-                          );
-                        }),
-                    ],
+            if (showControls && !isLoading && !hasError && videoController != null)
+              Positioned(
+                bottom: 110.h,
+                left: 20,
+                right: 20,
+                child: Listener(
+                  onPointerDown: (_) => controller.onControlsInteraction(),
+                  child: SizedBox(
+                    height: 16.h,
+                    child: VideoProgressIndicator(
+                      videoController,
+                      allowScrubbing: true,
+                      colors: VideoProgressColors(
+                        playedColor: AppColors.red2,
+                        bufferedColor: Colors.grey.withValues(alpha: .5),
+                        backgroundColor: Colors.grey,
+                      ),
+                    ),
                   ),
                 ),
               ),
 
-              /// Back Button (Top Left)
+            if (showControls)
+              Positioned(
+                bottom: 146.h,
+                right: 10,
+                child: RepaintBoundary(
+                  child: Column(
+                    spacing: 18.h,
+                    children: [
+                            RepaintBoundary(
+                              child: InkWell(
+                                onTap: () {
+                                  controller.onControlsInteraction();
+                                  controller.showEpisodeListBottomSheet();
+                                },
+                                child: Builder(
+                                  builder: (context) {
+                                    final metadata =
+                                        index < controller.videoMetadata.length
+                                        ? controller.videoMetadata[index]
+                                        : null;
+
+                                    return Container(
+                                      width: 56,
+                                      height: 56,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: Colors.white,
+                                          width: 2,
+                                        ),
+                                      ),
+                                      child: CommonImage(
+                                        fill: BoxFit.cover,
+                                        borderRadius: 28,
+                                        imageSrc:
+                                            metadata?['thumbnailUrl'] ??
+                                            "https://cdn.pixabay.com/photo/2025/08/09/18/23/knight-9765068_640.jpg",
+                                        width: 56,
+                                        height: 56,
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                            ),
+                            RepaintBoundary(
+                              child: ReelButton(
+                                imgPath: AppIcons.icStar,
+                                text:
+                                    "${(controller.videoMetadata[index]['likes'] ?? '0')} likes",
+                                onTap: () async {
+                                  controller.onControlsInteraction();
+                                  await controller.toggleLikeVideo(index);
+                                },
+                              ),
+                            ),
+                            RepaintBoundary(
+                              child: ReelButton(
+                                imgPath: AppIcons.icList,
+                                text: "List",
+                                onTap: () {
+                                  controller.onControlsInteraction();
+                                  controller.showEpisodeListBottomSheet();
+                                },
+                              ),
+                            ),
+                            RepaintBoundary(
+                              child: ReelButton(
+                                imgPath: AppIcons.icShare,
+                                text: "Share",
+                                onTap: () {
+                                  controller.onControlsInteraction();
+                                  controller.showShareBottomSheet();
+                                },
+                              ),
+                            ),
+                            if (LocalStorage.isSubscribed)
+                              Obx(() {
+                                final isDownloading =
+                                    controller.isDownloading.value;
+                                final progress =
+                                    controller.downloadProgress.value;
+
+                                return InkWell(
+                                  onTap: isDownloading
+                                      ? null
+                                      : () {
+                                          controller.onControlsInteraction();
+                                          controller.downloadCurrentVideo();
+                                        },
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    spacing: 4.h,
+                                    children: [
+                                      SizedBox(
+                                        width: 40.w,
+                                        height: 40.w,
+                                        child: Stack(
+                                          alignment: Alignment.center,
+                                          children: [
+                                            if (isDownloading)
+                                              SizedBox(
+                                                width: 40.w,
+                                                height: 40.w,
+                                                child:
+                                                    CircularProgressIndicator(
+                                                  value: progress,
+                                                  strokeWidth: 2.5,
+                                                  backgroundColor: AppColors
+                                                      .white
+                                                      .withOpacity(0.3),
+                                                  valueColor:
+                                                      const AlwaysStoppedAnimation<
+                                                        Color
+                                                      >(AppColors.red2),
+                                                ),
+                                              ),
+                                            CommonImage(
+                                              imageColor: isDownloading
+                                                  ? AppColors.red2
+                                                  : AppColors.background,
+                                              imageSrc: AppIcons.icDownload,
+                                              width: 24.w,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      CommonText(
+                                        text: isDownloading
+                                            ? "${(progress * 100).toInt()}%"
+                                            : "Download",
+                                        fontSize: 14.h,
+                                        fontWeight: FontWeight.w600,
+                                        color: isDownloading
+                                            ? AppColors.red2
+                                            : AppColors.background,
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              }),
+                          ],
+                        ),
+                      ),
+                    ),
+
+            if (showControls)
               Positioned(
                 top: 50.h,
                 left: 16.w,
                 child: IconButton(
-                  onPressed: () => Get.back(),
+                  onPressed: () {
+                    controller.onControlsInteraction();
+                    Get.back();
+                  },
                   icon: Container(
                     decoration: BoxDecoration(
                       color: Colors.black.withValues(alpha: 0.6),
@@ -361,8 +406,7 @@ class EpisodeVideoPlayer extends StatelessWidget {
                   ),
                 ),
               ),
-            ],
-          ),
+          ],
         );
       },
     );

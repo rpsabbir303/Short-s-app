@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:testemu/core/services/video_progress/video_progress_service.dart';
 import 'package:testemu/core/services/video_watch_time/video_watch_time_tracker.dart';
+import 'package:testemu/features/shorts/controller/video_controls_manager.dart';
 import 'package:video_player/video_player.dart' as vplayer;
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
@@ -29,6 +30,20 @@ class VideoPlayerController extends GetxController {
 
   final VideoProgressService progressService = VideoProgressService.instance;
   final VideoWatchTimeTracker _watchTimeTracker = VideoWatchTimeTracker();
+  late final VideoControlsManager _controlsManager;
+
+  bool get showControls => _controlsManager.showControls;
+
+  void onVideoAreaTap() {
+    _controlsManager.onVideoAreaTap(
+      isPlaying: isPlaying.value,
+      togglePlayPause: togglePlayPause,
+    );
+  }
+
+  void onControlsInteraction() {
+    _controlsManager.onControlsInteraction(isPlaying: isPlaying.value);
+  }
 
   List<String> videos = [];
   List<String> videoIds = []; // Store video IDs for progress tracking
@@ -66,6 +81,7 @@ class VideoPlayerController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    _controlsManager = VideoControlsManager(onChanged: update);
 
     final args = Get.arguments as Map<String, dynamic>? ?? {};
 
@@ -134,6 +150,7 @@ class VideoPlayerController extends GetxController {
     _isInitialized = false;
     isLoading.value = true;
     hasError.value = false;
+    _controlsManager.onPlaybackStateChanged(isPlaying: false);
 
     final videoUrl = videos[index];
     printInfo(info: '📺 Native load: $videoUrl');
@@ -175,6 +192,7 @@ class VideoPlayerController extends GetxController {
       _watchTimeTracker.onPlay();
       isLoading.value = false;
       _startNativeProgressTimer();
+      _controlsManager.onPlaybackStateChanged(isPlaying: true);
       update();
     } catch (e) {
       printInfo(info: '❌ Native video error: $e');
@@ -321,6 +339,7 @@ class VideoPlayerController extends GetxController {
             hasError.value = false;
             _didPopOnEnd = false;
             _stopProgressTracking();
+            _controlsManager.onPlaybackStateChanged(isPlaying: false);
 
             // Start timeout timer for slow networks
             _startLoadingTimeout();
@@ -372,17 +391,23 @@ class VideoPlayerController extends GetxController {
 
                 // Start progress tracking
                 _startProgressTracking();
+                _controlsManager.onPlaybackStateChanged(isPlaying: true);
+                update();
               } else {
                 printInfo(info: '⚠️ Video element not ready or no sources');
                 // Still mark as initialized but don't track progress
                 _isInitialized = true;
                 isPlaying.value = true;
+                _controlsManager.onPlaybackStateChanged(isPlaying: true);
+                update();
               }
             } catch (e) {
               printInfo(info: '⚠️ Error checking video readiness: $e');
               // Fail gracefully - still mark as initialized
               _isInitialized = true;
               isPlaying.value = true;
+              _controlsManager.onPlaybackStateChanged(isPlaying: true);
+              update();
             }
           },
           onWebResourceError: (WebResourceError error) {
@@ -459,6 +484,7 @@ class VideoPlayerController extends GetxController {
     _retryCount = 0; // Reset retry count for new video
     isLoading.value = true;
     _isInitialized = false;
+    _controlsManager.onPlaybackStateChanged(isPlaying: false);
 
     final videoUrl = videos[index];
     printInfo(info: '📺 Loading video: $videoUrl');
@@ -523,6 +549,8 @@ class VideoPlayerController extends GetxController {
         _watchTimeTracker.onPlay();
       }
       isPlaying.value = c.value.isPlaying;
+      _controlsManager.onPlaybackStateChanged(isPlaying: isPlaying.value);
+      update();
       return;
     }
 
@@ -548,9 +576,13 @@ class VideoPlayerController extends GetxController {
       if (isPlaying.value) {
         _watchTimeTracker.onPause();
         await _saveCurrentProgress();
+        isPlaying.value = false;
       } else {
         _watchTimeTracker.onPlay();
+        isPlaying.value = true;
       }
+      _controlsManager.onPlaybackStateChanged(isPlaying: isPlaying.value);
+      update();
     } catch (e) {
       printInfo(info: '⚠️ Error toggling play/pause: $e');
     }
@@ -849,6 +881,7 @@ class VideoPlayerController extends GetxController {
     }
     _stopProgressTracking();
     _cancelLoadingTimeout();
+    _controlsManager.dispose();
     super.onClose();
   }
 }

@@ -11,169 +11,170 @@ class VideoPlayerScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.put(VideoPlayerController());
+    Get.put(VideoPlayerController());
 
     return Scaffold(
       backgroundColor: Colors.black,
       body: SafeArea(
-        child: Stack(
-          children: [
-            /// 🔥 SINGLE WEBVIEW (ALWAYS ONE)
-            Obx(() {
-              if (controller.hasError.value) {
-                return _errorUI(controller);
-              }
+        child: GetBuilder<VideoPlayerController>(
+          builder: (controller) {
+            final showControls = controller.showControls;
 
-              if (controller.useNativePlayer.value) {
-                if (controller.isLoading.value) {
-                  return const Center(
-                    child: CircularProgressIndicator(color: Colors.white),
-                  );
-                }
-                final nc = controller.nativeController;
-                if (nc == null || !nc.value.isInitialized) {
-                  return const Center(
-                    child: CircularProgressIndicator(color: Colors.white),
-                  );
-                }
-                return SizedBox.expand(
-                  child: FittedBox(
-                    fit: BoxFit.cover,
-                    alignment: Alignment.center,
-                    child: SizedBox(
-                      width: nc.value.size.width,
-                      height: nc.value.size.height,
-                      child: vplayer.VideoPlayer(nc),
-                    ),
-                  ),
-                );
-              }
-
-              final wv = controller.webViewController;
-              return Center(
-                child: controller.isLoading.value
-                    ? const CircularProgressIndicator(color: Colors.white)
-                    : wv != null
-                        ? WebViewWidget(controller: wv)
-                        : const SizedBox.shrink(),
-              );
-            }),
-
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: Get.height * 0.8.h,
-              child: PageView.builder(
-                scrollDirection: Axis.vertical,
-                itemCount: controller.videos.length,
-                onPageChanged: controller.loadVideo,
-                itemBuilder: (_, __) => const SizedBox.expand(),
-              ),
-            ),
-
-            /// 🔥 GESTURE OVERLAY
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: Get.height * 0.9.h,
-              child: GestureDetector(
-                behavior: HitTestBehavior.translucent,
-
-                onTap: () {
-                  controller.togglePlayPause();
-                },
-
-                onDoubleTapDown: (details) {
-                  final width = MediaQuery.of(context).size.width;
-                  if (details.globalPosition.dx < width / 2) {
-                    controller.seekBackward();
-                  } else {
-                    controller.seekForward();
+            return Stack(
+              children: [
+                Obx(() {
+                  if (controller.hasError.value) {
+                    return _errorUI(controller);
                   }
-                },
-              ),
-            ),
 
-            /// BACK BUTTON
-            Positioned(
-              top: 12.h,
-              left: 12.w,
-              child: IconButton(
-                onPressed: () => Get.back(),
-                icon: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.6),
-                    shape: BoxShape.circle,
-                  ),
-                  padding: EdgeInsets.all(8.w),
-                  child: Icon(
-                    Icons.arrow_back,
-                    color: Colors.white,
-                    size: 22.w,
-                  ),
-                ),
-              ),
-            ),
-
-            /// Native MP4: bottom scrub bar (Shorts-style); iframe WebView has its own player UI.
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: Obx(() {
-                if (!controller.useNativePlayer.value) {
-                  return const SizedBox.shrink();
-                }
-                if (controller.hasError.value ||
-                    controller.isLoading.value) {
-                  return const SizedBox.shrink();
-                }
-                final nc = controller.nativeController;
-                if (nc == null || !nc.value.isInitialized) {
-                  return const SizedBox.shrink();
-                }
-                return DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.bottomCenter,
-                      end: Alignment.topCenter,
-                      colors: [
-                        Colors.black.withValues(alpha: 0.85),
-                        Colors.black.withValues(alpha: 0.45),
-                        Colors.transparent,
-                      ],
-                      stops: const [0.0, 0.45, 1.0],
-                    ),
-                  ),
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      12.w,
-                      20.h,
-                      12.w,
-                      10.h,
-                    ),
-                    child: SizedBox(
-                      height: 18.h,
-                      width: double.infinity,
-                      child: vplayer.VideoProgressIndicator(
-                        nc,
-                        allowScrubbing: true,
-                        colors: vplayer.VideoProgressColors(
-                          playedColor: AppColors.red2,
-                          bufferedColor:
-                              Colors.white.withValues(alpha: 0.35),
-                          backgroundColor:
-                              Colors.white.withValues(alpha: 0.25),
+                  if (controller.useNativePlayer.value) {
+                    if (controller.isLoading.value) {
+                      return const Center(
+                        child: CircularProgressIndicator(color: Colors.white),
+                      );
+                    }
+                    final nc = controller.nativeController;
+                    if (nc == null || !nc.value.isInitialized) {
+                      return const Center(
+                        child: CircularProgressIndicator(color: Colors.white),
+                      );
+                    }
+                    return SizedBox.expand(
+                      child: FittedBox(
+                        fit: BoxFit.cover,
+                        alignment: Alignment.center,
+                        child: SizedBox(
+                          width: nc.value.size.width,
+                          height: nc.value.size.height,
+                          child: vplayer.VideoPlayer(nc),
                         ),
                       ),
-                    ),
+                    );
+                  }
+
+                  final wv = controller.webViewController;
+                  return Center(
+                    child: controller.isLoading.value
+                        ? const CircularProgressIndicator(color: Colors.white)
+                        : wv != null
+                            ? WebViewWidget(controller: wv)
+                            : const SizedBox.shrink(),
+                  );
+                }),
+
+                Positioned.fill(
+                  child: PageView.builder(
+                    scrollDirection: Axis.vertical,
+                    itemCount: controller.videos.length,
+                    onPageChanged: controller.loadVideo,
+                    itemBuilder: (_, __) => const SizedBox.expand(),
                   ),
-                );
-              }),
-            ),
-          ],
+                ),
+
+                Positioned.fill(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.translucent,
+                    onTap: controller.onVideoAreaTap,
+                    onDoubleTapDown: (details) {
+                      final width = MediaQuery.of(context).size.width;
+                      if (details.globalPosition.dx < width / 2) {
+                        controller.seekBackward();
+                      } else {
+                        controller.seekForward();
+                      }
+                    },
+                  ),
+                ),
+
+                if (showControls)
+                  Stack(
+                    children: [
+                      Positioned(
+                        top: 12.h,
+                        left: 12.w,
+                        child: IconButton(
+                          onPressed: () {
+                            controller.onControlsInteraction();
+                            Get.back();
+                          },
+                          icon: Container(
+                            decoration: BoxDecoration(
+                              color: Colors.black.withOpacity(0.6),
+                              shape: BoxShape.circle,
+                            ),
+                            padding: EdgeInsets.all(8.w),
+                            child: Icon(
+                              Icons.arrow_back,
+                              color: Colors.white,
+                              size: 22.w,
+                            ),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        child: Obx(() {
+                          if (!controller.useNativePlayer.value) {
+                            return const SizedBox.shrink();
+                          }
+                          if (controller.hasError.value ||
+                              controller.isLoading.value) {
+                            return const SizedBox.shrink();
+                          }
+                          final nc = controller.nativeController;
+                          if (nc == null || !nc.value.isInitialized) {
+                            return const SizedBox.shrink();
+                          }
+                          return DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.bottomCenter,
+                                end: Alignment.topCenter,
+                                colors: [
+                                  Colors.black.withValues(alpha: 0.85),
+                                  Colors.black.withValues(alpha: 0.45),
+                                  Colors.transparent,
+                                ],
+                                stops: const [0.0, 0.45, 1.0],
+                              ),
+                            ),
+                            child: Padding(
+                              padding: EdgeInsets.fromLTRB(
+                                12.w,
+                                20.h,
+                                12.w,
+                                10.h,
+                              ),
+                              child: Listener(
+                                onPointerDown: (_) =>
+                                    controller.onControlsInteraction(),
+                                child: SizedBox(
+                                  height: 18.h,
+                                  width: double.infinity,
+                                  child: vplayer.VideoProgressIndicator(
+                                    nc,
+                                    allowScrubbing: true,
+                                    colors: vplayer.VideoProgressColors(
+                                      playedColor: AppColors.red2,
+                                      bufferedColor:
+                                          Colors.white.withValues(alpha: 0.35),
+                                      backgroundColor:
+                                          Colors.white.withValues(alpha: 0.25),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        }),
+                      ),
+                    ],
+                  ),
+              ],
+            );
+          },
         ),
       ),
     );
