@@ -261,7 +261,7 @@ class ShortVideoPlayer extends StatelessWidget {
                     children: [
                       RepaintBoundary(
                         child: InkWell(
-                          onTap: () => controller.showEpisodeListBottomSheet(),
+                          onTap: () => controller.navigateToVideoDetail(index),
                           child: Builder(
                             builder: (context) {
                               final metadata =

@@ -716,6 +716,13 @@ class ShortsScontroller extends GetxController {
     }
   }
 
+  void navigateToVideoDetail(int index) {
+    if (index < 0 || index >= shortsVideosList.length) return;
+    final movieId = shortsVideosList[index].movieId?.id;
+    if (movieId == null || movieId.isEmpty) return;
+    Get.toNamed(AppRoutes.videoDetail, arguments: {'videoId': movieId});
+  }
+
   void showEpisodeListBottomSheet() {
     Get.bottomSheet(isScrollControlled: true, const ListBottomSheet());
   }
