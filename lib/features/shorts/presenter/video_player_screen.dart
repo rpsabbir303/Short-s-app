@@ -89,6 +89,29 @@ class VideoPlayerScreen extends StatelessWidget {
                 if (showControls)
                   Stack(
                     children: [
+                      // Center play/pause button
+                      Center(
+                        child: Obx(() {
+                          final playing = controller.isPlaying.value;
+                          final loading = controller.isLoading.value;
+                          final error = controller.hasError.value;
+                          if (loading || error) return const SizedBox.shrink();
+                          return GestureDetector(
+                            onTap: () {
+                              controller.onControlsInteraction();
+                              controller.togglePlayPause();
+                            },
+                            child: Container(
+                              color: Colors.transparent,
+                              child: Icon(
+                                playing ? Icons.pause : Icons.play_arrow,
+                                size: 72,
+                                color: Colors.white.withValues(alpha: 0.9),
+                              ),
+                            ),
+                          );
+                        }),
+                      ),
                       Positioned(
                         top: 12.h,
                         left: 12.w,

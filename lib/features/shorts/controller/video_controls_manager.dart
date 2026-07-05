@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart';
 class VideoControlsManager {
   VideoControlsManager({required this.onChanged});
 
-  static const hideDelay = Duration(seconds: 2);
+  static const hideDelay = Duration(seconds: 3);
 
   final VoidCallback onChanged;
 
@@ -19,8 +19,8 @@ class VideoControlsManager {
     _scheduleHide(isPlaying: isPlaying);
   }
 
-  void hide({required bool isPlaying}) {
-    if (!isPlaying) return;
+  void hide() {
+    _hideTimer?.cancel();
     showControls = false;
     onChanged();
   }
@@ -28,18 +28,16 @@ class VideoControlsManager {
   void _scheduleHide({required bool isPlaying}) {
     _hideTimer?.cancel();
     if (!isPlaying || !showControls) return;
-    _hideTimer = Timer(hideDelay, () => hide(isPlaying: isPlaying));
+    _hideTimer = Timer(hideDelay, () => hide());
   }
 
-  void onVideoAreaTap({
-    required bool isPlaying,
-    required VoidCallback togglePlayPause,
-  }) {
+  /// Screen tap: toggle controls visibility only — never play/pause.
+  void onVideoAreaTap({required bool isPlaying}) {
     if (!showControls) {
       showAndScheduleHide(isPlaying: isPlaying);
-      return;
+    } else {
+      hide();
     }
-    togglePlayPause();
   }
 
   void onControlsInteraction({required bool isPlaying}) {

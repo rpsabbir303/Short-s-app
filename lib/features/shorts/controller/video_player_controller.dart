@@ -37,7 +37,7 @@ class VideoPlayerController extends GetxController {
   void onVideoAreaTap() {
     _controlsManager.onVideoAreaTap(
       isPlaying: isPlaying.value,
-      togglePlayPause: togglePlayPause,
+      // togglePlayPause: togglePlayPause,
     );
   }
 

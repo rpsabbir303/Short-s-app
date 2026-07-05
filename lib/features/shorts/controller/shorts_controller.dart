@@ -28,6 +28,10 @@ class ShortsScontroller extends GetxController {
   final VideoWatchTimeTracker _watchTimeTracker = VideoWatchTimeTracker();
   late final VideoControlsManager _controlsManager;
 
+  /// Reactive mirror of [VideoControlsManager.showControls] so that
+  /// widgets using Obx (e.g. the bottom nav bar) can react to changes.
+  final RxBool showControlsObs = true.obs;
+
   // API data
   RxList<ShortsVideoItem> shortsVideosList = <ShortsVideoItem>[].obs;
   RxBool isLoadingVideos = false.obs;
@@ -129,11 +133,11 @@ class ShortsScontroller extends GetxController {
 
   bool get showControls => _controlsManager.showControls;
 
+  /// Screen tap: only toggles UI visibility — never plays/pauses.
   void onVideoAreaTap() {
     final index = currentIndex.value;
     _controlsManager.onVideoAreaTap(
       isPlaying: isVideoPlaying(index),
-      togglePlayPause: togglePlayPause,
     );
   }
 
@@ -152,7 +156,10 @@ class ShortsScontroller extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    _controlsManager = VideoControlsManager(onChanged: update);
+    _controlsManager = VideoControlsManager(onChanged: () {
+      update();
+      showControlsObs.value = _controlsManager.showControls;
+    });
     printInfo(info: 'ShortsScontroller initialized');
     pageController = PageController(initialPage: 0);
 

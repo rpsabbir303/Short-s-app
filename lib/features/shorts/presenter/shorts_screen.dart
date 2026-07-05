@@ -13,7 +13,7 @@ import 'package:testemu/features/shorts/widgets/reel_button.dart';
 import 'package:video_player/video_player.dart';
 
 class ShortsFeedScreen extends StatelessWidget {
-  ShortsFeedScreen({super.key});
+   ShortsFeedScreen({super.key});
   final ShortsScontroller controller = Get.put(ShortsScontroller());
 
   @override
@@ -155,10 +155,29 @@ class ShortVideoPlayer extends StatelessWidget {
               ),
             ),
 
-            if (!isPlaying && !isLoading && !hasError)
-              const IgnorePointer(
-                child: Icon(Icons.play_arrow, size: 64, color: Colors.white),
+            // Dedicated play/pause button — only controls video, never toggles UI.
+            // Animated so it fades in/out with the rest of the controls.
+            AnimatedOpacity(
+              opacity: showControls && !isLoading && !hasError ? 1.0 : 0.0,
+              duration: const Duration(milliseconds: 250),
+              child: IgnorePointer(
+                ignoring: !showControls || isLoading || hasError,
+                child: GestureDetector(
+                  onTap: () {
+                    controller.onControlsInteraction();
+                    controller.togglePlayPause();
+                  },
+                  child: Container(
+                    color: Colors.transparent,
+                    child: Icon(
+                      isPlaying ? Icons.pause : Icons.play_arrow,
+                      size: 72,
+                      color: Colors.white.withValues(alpha: 0.9),
+                    ),
+                  ),
+                ),
               ),
+            ),
 
             AnimatedOpacity(
               opacity: showControls ? 1.0 : 0.0,

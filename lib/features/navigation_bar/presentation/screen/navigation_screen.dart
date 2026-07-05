@@ -56,13 +56,24 @@ class NavigationScreen extends StatelessWidget {
                   );
                 }),
 
-                /// Bottom Navigation — hidden during ad overlay
+                /// Bottom Navigation — hidden during ad overlay or when shorts controls are hidden
                 Obx(() {
-                  final hideNav =
-                      Get.isRegistered<ShortsScontroller>() &&
+                  final isShorts = controller.selectedIndex.value == 1;
+                  final shortsRegistered =
+                      Get.isRegistered<ShortsScontroller>();
+
+                  final hideForAd =
+                      shortsRegistered &&
                       Get.find<ShortsScontroller>().showAdOverlay.value;
 
-                  if (hideNav) return const SizedBox.shrink();
+                  final hideForControls =
+                      isShorts &&
+                      shortsRegistered &&
+                      !Get.find<ShortsScontroller>().showControlsObs.value;
+
+                  if (hideForAd || hideForControls) {
+                    return const SizedBox.shrink();
+                  }
 
                   return Positioned(
                     bottom: 0,

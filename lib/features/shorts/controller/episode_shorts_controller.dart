@@ -116,7 +116,7 @@ class EpisodeShortsController extends GetxController {
     final index = currentIndex.value;
     _controlsManager.onVideoAreaTap(
       isPlaying: isVideoPlaying(index),
-      togglePlayPause: togglePlayPause,
+      // togglePlayPause: togglePlayPause,
     );
   }
 

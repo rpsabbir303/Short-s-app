@@ -17,9 +17,9 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
 
-version: 1.0.5+31  # iOS VERSION
+version: 1.0.6+33  # iOS VERSION
 
-# version: 1.0.1+16 # ANDROID VERSION
+# version: 1.0.3+18 # ANDROID VERSION
 
 environment:
   sdk: ^3.9.0
