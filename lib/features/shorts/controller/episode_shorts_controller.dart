@@ -576,8 +576,10 @@ class EpisodeShortsController extends GetxController {
 
   void showEpisodeListBottomSheet() {
     onControlsInteraction();
-    Get.bottomSheet(isScrollControlled: true, const EpisodeListBottomSheet())
-        .whenComplete(_resumeControlsAfterOverlay);
+    Get.bottomSheet(
+      isScrollControlled: true,
+      const EpisodeListBottomSheet(),
+    ).whenComplete(_resumeControlsAfterOverlay);
   }
 
   void showShareBottomSheet() {

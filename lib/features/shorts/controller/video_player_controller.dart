@@ -168,12 +168,10 @@ class VideoPlayerController extends GetxController {
 
       c.addListener(_onNativeVideoTick);
 
-      await c
-          .initialize()
-          .timeout(
-            const Duration(seconds: 20),
-            onTimeout: () => throw Exception('Video loading timeout'),
-          );
+      await c.initialize().timeout(
+        const Duration(seconds: 20),
+        onTimeout: () => throw Exception('Video loading timeout'),
+      );
 
       if (_nativeController != c) {
         try {
@@ -212,7 +210,8 @@ class VideoPlayerController extends GetxController {
     if (!_didPopOnEnd) {
       final duration = c.value.duration;
       final position = c.value.position;
-      final isEnded = duration != Duration.zero &&
+      final isEnded =
+          duration != Duration.zero &&
           position >= duration &&
           !c.value.isPlaying;
       if (isEnded) {
@@ -595,9 +594,7 @@ class VideoPlayerController extends GetxController {
       final c = _nativeController;
       if (c != null && c.value.isInitialized) {
         final next = c.value.position + const Duration(seconds: 10);
-        c.seekTo(
-          next > c.value.duration ? c.value.duration : next,
-        );
+        c.seekTo(next > c.value.duration ? c.value.duration : next);
       }
       return;
     }

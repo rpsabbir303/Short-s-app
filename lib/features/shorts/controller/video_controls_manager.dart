@@ -47,12 +47,15 @@ class VideoControlsManager {
   }
 
   void onPlaybackStateChanged({required bool isPlaying}) {
+    // Playback state changes (auto-play on scroll, auto-pause, etc.) must NOT
+    // reveal the overlay content. Only an explicit tap toggles visibility.
     if (isPlaying) {
-      showAndScheduleHide(isPlaying: true);
+      // If controls happen to be visible, keep the auto-hide countdown alive.
+      _scheduleHide(isPlaying: true);
     } else {
+      // Paused: preserve current visibility but stop the auto-hide timer so
+      // any visible controls don't disappear on their own while paused.
       _hideTimer?.cancel();
-      showControls = true;
-      onChanged();
     }
   }
 

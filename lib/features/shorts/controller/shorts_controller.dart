@@ -136,9 +136,7 @@ class ShortsScontroller extends GetxController {
   /// Screen tap: only toggles UI visibility — never plays/pauses.
   void onVideoAreaTap() {
     final index = currentIndex.value;
-    _controlsManager.onVideoAreaTap(
-      isPlaying: isVideoPlaying(index),
-    );
+    _controlsManager.onVideoAreaTap(isPlaying: isVideoPlaying(index));
   }
 
   void onControlsInteraction() {
@@ -156,10 +154,12 @@ class ShortsScontroller extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    _controlsManager = VideoControlsManager(onChanged: () {
-      update();
-      showControlsObs.value = _controlsManager.showControls;
-    });
+    _controlsManager = VideoControlsManager(
+      onChanged: () {
+        update();
+        showControlsObs.value = _controlsManager.showControls;
+      },
+    );
     printInfo(info: 'ShortsScontroller initialized');
     pageController = PageController(initialPage: 0);
 
@@ -812,8 +812,10 @@ class ShortsScontroller extends GetxController {
 
     onControlsInteraction();
     final seasonId = shortsVideosList[index].seasonId?.id;
-    Get.bottomSheet(isScrollControlled: true, const ListBottomSheet())
-        .whenComplete(_resumeControlsAfterOverlay);
+    Get.bottomSheet(
+      isScrollControlled: true,
+      const ListBottomSheet(),
+    ).whenComplete(_resumeControlsAfterOverlay);
 
     if (seasonId != null && seasonId.isNotEmpty) {
       fetchSeasonEpisodes(seasonId);

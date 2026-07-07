@@ -57,11 +57,10 @@ class VideoPlayerScreen extends StatelessWidget {
                     child: controller.isLoading.value
                         ? const CircularProgressIndicator(color: Colors.white)
                         : wv != null
-                            ? WebViewWidget(controller: wv)
-                            : const SizedBox.shrink(),
+                        ? WebViewWidget(controller: wv)
+                        : const SizedBox.shrink(),
                   );
                 }),
-
                 Positioned.fill(
                   child: PageView.builder(
                     scrollDirection: Axis.vertical,
@@ -85,7 +84,6 @@ class VideoPlayerScreen extends StatelessWidget {
                     },
                   ),
                 ),
-
                 if (showControls)
                   Stack(
                     children: [
@@ -134,67 +132,67 @@ class VideoPlayerScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        child: Obx(() {
-                          if (!controller.useNativePlayer.value) {
-                            return const SizedBox.shrink();
-                          }
-                          if (controller.hasError.value ||
-                              controller.isLoading.value) {
-                            return const SizedBox.shrink();
-                          }
-                          final nc = controller.nativeController;
-                          if (nc == null || !nc.value.isInitialized) {
-                            return const SizedBox.shrink();
-                          }
-                          return DecoratedBox(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.bottomCenter,
-                                end: Alignment.topCenter,
-                                colors: [
-                                  Colors.black.withValues(alpha: 0.85),
-                                  Colors.black.withValues(alpha: 0.45),
-                                  Colors.transparent,
-                                ],
-                                stops: const [0.0, 0.45, 1.0],
-                              ),
-                            ),
-                            child: Padding(
-                              padding: EdgeInsets.fromLTRB(
-                                12.w,
-                                20.h,
-                                12.w,
-                                10.h,
-                              ),
-                              child: Listener(
-                                onPointerDown: (_) =>
-                                    controller.onControlsInteraction(),
-                                child: SizedBox(
-                                  height: 18.h,
-                                  width: double.infinity,
-                                  child: vplayer.VideoProgressIndicator(
-                                    nc,
-                                    allowScrubbing: true,
-                                    colors: vplayer.VideoProgressColors(
-                                      playedColor: AppColors.red2,
-                                      bufferedColor:
-                                          Colors.white.withValues(alpha: 0.35),
-                                      backgroundColor:
-                                          Colors.white.withValues(alpha: 0.25),
-                                    ),
-                                  ),
+                    ],
+                  ),
+
+                // Progress bar is ALWAYS visible — even when the rest of the
+                // controls are hidden. Only a tap toggles the other content.
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: Obx(() {
+                    if (!controller.useNativePlayer.value) {
+                      return const SizedBox.shrink();
+                    }
+                    if (controller.hasError.value ||
+                        controller.isLoading.value) {
+                      return const SizedBox.shrink();
+                    }
+                    final nc = controller.nativeController;
+                    if (nc == null || !nc.value.isInitialized) {
+                      return const SizedBox.shrink();
+                    }
+                    return DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.bottomCenter,
+                          end: Alignment.topCenter,
+                          colors: [
+                            Colors.black.withValues(alpha: 0.85),
+                            Colors.black.withValues(alpha: 0.45),
+                            Colors.transparent,
+                          ],
+                          stops: const [0.0, 0.45, 1.0],
+                        ),
+                      ),
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(12.w, 20.h, 12.w, 10.h),
+                        child: Listener(
+                          onPointerDown: (_) =>
+                              controller.onControlsInteraction(),
+                          child: SizedBox(
+                            height: 18.h,
+                            width: double.infinity,
+                            child: vplayer.VideoProgressIndicator(
+                              nc,
+                              allowScrubbing: true,
+                              colors: vplayer.VideoProgressColors(
+                                playedColor: AppColors.red2,
+                                bufferedColor: Colors.white.withValues(
+                                  alpha: 0.35,
+                                ),
+                                backgroundColor: Colors.white.withValues(
+                                  alpha: 0.25,
                                 ),
                               ),
                             ),
-                          );
-                        }),
+                          ),
+                        ),
                       ),
-                    ],
-                  ),
+                    );
+                  }),
+                ),
               ],
             );
           },
