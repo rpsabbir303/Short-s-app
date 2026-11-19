@@ -1,9 +1,0 @@
-node_modules
-dist
-coverage
-uploads
-winston
-reports
-.env
-ecosystem.config.js
-

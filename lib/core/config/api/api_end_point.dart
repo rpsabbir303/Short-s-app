@@ -1,9 +1,3 @@
-import 'dart:io';
-
-
-
-import 'package:device_info_plus/device_info_plus.dart';
-
 import 'package:flutter/foundation.dart';
 
 
@@ -157,120 +151,11 @@ class ApiEndPoint {
 
 
 
-/// Local backend — must match creepy-short-main `.env` PORT (default 5000).
-
-//const String localServerBaseUrl = 'http://127.0.0.1:5000';
-const String localServerBaseUrl = 'https://api.creepy-shorts.com';
-
-
-
-//const String _localBackendHost = '127.0.0.1';
-const String _localBackendHost = 'api.creepy-shorts.com';
-
-//const int _localBackendPort = 5000;
-//const int _localBackendPort = 443;
-
-
-
-/// PC LAN IPv4 — physical phone on same Wi‑Fi (`ipconfig` → IPv4).
-
-//const String _localLanHost = '192.168.10.98';
-const String _localLanHost = 'api.creepy-shorts.com';
-
-
+/// Local backend (debug builds on every platform).
+const String localServerBaseUrl = 'http://62.72.26.31:5008';
 
 const String _liveServer = 'https://api.creepy-shorts.com';
 
+Future<String> _resolveDomain() async => _resolveDomainSync();
 
-
-Future<String> _resolveDomain() async {
-
-  if (!kDebugMode) return _liveServer;
-
-  return _resolveLocalBackendBaseUrl();
-
-}
-
-
-
-String _resolveDomainSync() {
-
-  if (!kDebugMode) return _liveServer;
-
-  return _localBackendBaseUrlSync();
-
-}
-
-
-
-Future<String> _resolveLocalBackendBaseUrl() async {
-
-  if (kIsWeb) return localServerBaseUrl;
-
-
-
-  if (defaultTargetPlatform == TargetPlatform.android) {
-
-    try {
-
-      if (Platform.isAndroid) {
-
-        final android = await DeviceInfoPlugin().androidInfo;
-
-        if (!android.isPhysicalDevice) {
-
-          return 'https://$_localLanHost';
-
-        }
-
-      }
-
-    } catch (e) {
-
-      debugPrint('Android device detection failed: $e');
-
-    }
-
-    return 'https://$_localLanHost';
-
-  }
-
-
-
-  return _localBackendBaseUrlSync();
-
-}
-
-
-
-String _localBackendBaseUrlSync() {
-
-  if (kIsWeb) return localServerBaseUrl;
-
-
-
-  switch (defaultTargetPlatform) {
-
-    case TargetPlatform.android:
-
-      return 'https://$_localLanHost';
-
-    case TargetPlatform.iOS:
-
-    case TargetPlatform.windows:
-
-    case TargetPlatform.macOS:
-
-    case TargetPlatform.linux:
-
-      return 'https://$_localBackendHost';
-
-    default:
-
-      return localServerBaseUrl;
-
-  }
-
-}
-
-
+String _resolveDomainSync() => kDebugMode ? localServerBaseUrl : _liveServer;
