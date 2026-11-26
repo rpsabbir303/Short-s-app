@@ -64,6 +64,8 @@ class ApiEndPoint {
 
   final String googleLogin = "/auth/google-login";
 
+  final String appleLogin = "/auth/apple-login";
+
   // final String changePassword = "users/change-password";
 
 
@@ -152,7 +154,8 @@ class ApiEndPoint {
 
 
 /// Local backend (debug builds on every platform).
-const String localServerBaseUrl = 'http://62.72.26.31:5008';
+// const String localServerBaseUrl = 'http://62.72.26.31:5008';
+const String localServerBaseUrl = 'https://api.creepy-shorts.com';
 
 const String _liveServer = 'https://api.creepy-shorts.com';
 

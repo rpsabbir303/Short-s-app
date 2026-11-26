@@ -7,6 +7,7 @@ import 'package:testemu/core/config/route/app_routes.dart';
 import 'package:testemu/core/services/google_auth_service/apple_auth_service.dart';
 import 'package:testemu/core/services/google_auth_service/google_auth_service.dart';
 import 'package:testemu/core/services/notification/device_info_service.dart';
+import 'package:testemu/core/services/notification/fcm_service.dart';
 import 'package:intl/intl.dart';
 import 'package:testemu/core/constants/app_string.dart';
 import 'package:testemu/core/utils/app_utils.dart';
@@ -129,7 +130,7 @@ class SignUpController extends GetxController {
         );
         return;
       }
-      await googleLogin(success.firebaseIdToken);
+      await appleLogin(success.firebaseIdToken);
     } catch (e) {
       Utils.errorSnackBar(
         Get.context!,
@@ -155,10 +156,25 @@ class SignUpController extends GetxController {
         "Google Login successful",
         "Google Login",
       );
-      Get.offAllNamed(AppRoutes.navigation);
       await updateFCMToken();
+      Get.offAllNamed(AppRoutes.navigation);
     } else {
       Utils.errorSnackBar(Get.context!, "Google Login failed", "Google Login");
+    }
+  }
+
+  Future<void> appleLogin(String idToken) async {
+    final response = await authRepository.appleLogin(idToken: idToken);
+    if (response) {
+      Utils.successSnackBar(
+        Get.context!,
+        "Apple Login successful",
+        "Apple Login",
+      );
+      await updateFCMToken();
+      Get.offAllNamed(AppRoutes.navigation);
+    } else {
+      Utils.errorSnackBar(Get.context!, "Apple Login failed", "Apple Login");
     }
   }
 
@@ -166,6 +182,7 @@ class SignUpController extends GetxController {
 
   Future<void> updateFCMToken() async {
     try {
+      await FCMService.ensureDeviceAndToken();
       final response = await notificationRepository.updateFCMToken();
       if (response) {
         appLog("FCM Token updated", source: "FCM Token");
@@ -174,7 +191,6 @@ class SignUpController extends GetxController {
       }
     } catch (e) {
       errorLog(e);
-      rethrow;
     }
   }
 

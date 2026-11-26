@@ -133,8 +133,9 @@ logOutPopUp() {
                         child: CommonButton(
                           isGradient: true,
                           titleText: AppString.yes,
-                          onTap: () {
-                            LocalStorage.removeAllPrefData();
+                          onTap: () async {
+                            // Keep Firebase FCM token; only clear local prefs.
+                            await LocalStorage.removeAllPrefData();
                             Get.back();
                           },
                         ),
@@ -282,7 +283,8 @@ logOutPopUps() {
                     titleText: AppString.yes,
                     onTap: () async {
                       await AnimationPopUpState.closeDialog();
-                      LocalStorage.removeAllPrefData();
+                      // Keep Firebase FCM token; only clear local prefs.
+                      await LocalStorage.removeAllPrefData();
                     },
                   ),
                 ),

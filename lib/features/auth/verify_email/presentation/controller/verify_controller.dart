@@ -2,8 +2,12 @@ import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import 'package:testemu/core/config/route/app_routes.dart';
+import 'package:testemu/core/services/notification/fcm_service.dart';
 import 'package:testemu/core/utils/app_utils.dart';
+import 'package:testemu/core/utils/log/app_log.dart';
+import 'package:testemu/core/utils/log/error_log.dart';
 import 'package:testemu/features/auth/repository/auth_repository.dart';
+import 'package:testemu/features/notifications/repository/notification_repository.dart';
 
 class VerifyController extends GetxController {
   /// Loading for Verify OTP
@@ -11,6 +15,8 @@ class VerifyController extends GetxController {
 
   /// Auth Api Call
   AuthRepository authRepository = AuthRepository.instance;
+  NotificationRepository notificationRepository =
+      NotificationRepository.instance;
 
   /// this is timer , help to resend OTP send time
   int start = 0;
@@ -59,6 +65,20 @@ class VerifyController extends GetxController {
     });
   }
 
+  Future<void> updateFCMToken() async {
+    try {
+      await FCMService.ensureDeviceAndToken();
+      final response = await notificationRepository.updateFCMToken();
+      if (response) {
+        appLog("FCM Token updated", source: "FCM Token");
+      } else {
+        appLog("FCM Token update failed", source: "FCM Token");
+      }
+    } catch (e) {
+      errorLog(e);
+    }
+  }
+
   /// Verify OTP Api Call
   Future<void> verifyOtpRepo() async {
     isLoadingVerify.value = true;
@@ -69,6 +89,7 @@ class VerifyController extends GetxController {
       );
       // response can be either true (bool) or verifyToken (String)
       if (response != false && response != null) {
+        await updateFCMToken();
         Get.offAllNamed(AppRoutes.navigation);
       } else {
         Utils.errorSnackBar(Get.context!, "Error", "Something went wrong");

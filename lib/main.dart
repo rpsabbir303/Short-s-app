@@ -18,9 +18,10 @@ import 'core/services/notification/notification_service.dart';
 import 'core/services/storage/storage_services.dart';
 import 'firebase_options.dart';
 
-/// 🔥 Top-level background message handlerd
-/// This MUST be a top-level function (not inside a class)
-/// Called when app receives notification in terminated/background state
+/// Top-level background message handler.
+/// Must stay top-level for background isolate.
+/// System tray already shows messages that include a `notification` payload.
+/// Data-only messages need a local notification so they appear on Android.
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
@@ -28,6 +29,12 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   debugPrint('Title: ${message.notification?.title}');
   debugPrint('Body: ${message.notification?.body}');
   debugPrint('Data: ${message.data}');
+
+  // Avoid duplicate banners when FCM already displayed the notification tray item.
+  if (message.notification == null) {
+    await NotificationService.init();
+    await NotificationService.showFromRemoteMessage(message);
+  }
 }
 
 Future<void> main() async {

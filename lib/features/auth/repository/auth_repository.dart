@@ -91,6 +91,35 @@ class AuthRepository {
     }
   }
 
+  Future<bool> appleLogin({required String idToken}) async {
+    try {
+      Map<String, String> body = {"token": idToken};
+      var response = await apiService.post(
+        ApiEndPoint.instance.appleLogin,
+        body: body,
+      );
+      appLog(response.data, source: "Apple Login Response");
+      if (response.statusCode == 200) {
+        String accessToken = response.data["data"]["accessToken"];
+        await LocalStorage.setString(LocalStorageKeys.token, accessToken);
+
+        await LocalStorage.setBool(LocalStorageKeys.isLogIn, true);
+        appLog("Access Token stored successfully");
+
+        return true;
+      } else {
+        appLog("Error: Access Token not found!", source: "Apple Login Response");
+      }
+
+      return false;
+    } on DioException catch (_) {
+      return false;
+    } catch (e) {
+      errorLog(e, source: "Apple Login");
+      return false;
+    }
+  }
+
   Future<bool> resendOtp({required String email}) async {
     Map<String, String> body = {"email": email};
     try {

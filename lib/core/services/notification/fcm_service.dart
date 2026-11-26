@@ -3,9 +3,11 @@ import 'package:device_info_plus/device_info_plus.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../../features/notifications/repository/notification_repository.dart';
 import '../../utils/log/app_log.dart';
 import '../storage/storage_keys.dart';
 import '../storage/storage_services.dart';
+import 'notification_service.dart';
 
 class FCMService {
   static final FirebaseMessaging _firebaseMessaging =
@@ -153,7 +155,8 @@ class FCMService {
 
       LocalStorage.fcmToken = token;
 
-      /// Token refresh listener
+      /// Token refresh listener — keep LocalStorage in sync, and
+      /// push to backend when the user is already logged in.
       _firebaseMessaging.onTokenRefresh.listen((newToken) async {
         debugPrint('🔄 Token Refreshed');
 
@@ -161,6 +164,14 @@ class FCMService {
             LocalStorageKeys.fcmToken, newToken);
 
         LocalStorage.fcmToken = newToken;
+
+        if (LocalStorage.isLogIn) {
+          try {
+            await NotificationRepository.instance.updateFCMToken();
+          } catch (e) {
+            debugPrint('Token refresh server sync error: $e');
+          }
+        }
       });
 
       return token;
@@ -171,21 +182,31 @@ class FCMService {
     return null;
   }
 
-  /// -----------------------------
-  /// Delete Token (Logout Time)
-  /// -----------------------------
-  static Future<void> deleteToken() async {
+  /// Clears FCM token from local storage only.
+  /// Does NOT call Firebase [FirebaseMessaging.deleteToken] so the same
+  /// device keeps one stable FCM token (one device → one token).
+  static Future<void> clearLocalToken() async {
     try {
-      await _firebaseMessaging.deleteToken();
-
-      await LocalStorage.setString(
-          LocalStorageKeys.fcmToken, '');
-
+      await LocalStorage.setString(LocalStorageKeys.fcmToken, '');
       LocalStorage.fcmToken = '';
-
-      debugPrint('✅ Token deleted');
+      debugPrint('✅ Local FCM token cleared (Firebase token kept)');
     } catch (e) {
-      debugPrint('Delete Token Error: $e');
+      debugPrint('Clear local FCM token error: $e');
+    }
+  }
+
+  /// Re-loads deviceId/type + FCM token into LocalStorage when missing
+  /// (e.g. after logout cleared prefs). Uses the existing Firebase token.
+  static Future<void> ensureDeviceAndToken() async {
+    if (!isSupportedDevice) return;
+    if (LocalStorage.deviceId.isEmpty) {
+      await getDeviceId();
+    }
+    if (LocalStorage.deviceType.isEmpty) {
+      await getDeviceType();
+    }
+    if (LocalStorage.fcmToken.isEmpty) {
+      await getToken();
     }
   }
 
@@ -193,12 +214,23 @@ class FCMService {
   /// Message Handlers
   /// -----------------------------
   static void _setupMessageHandlers() {
-    FirebaseMessaging.onMessageOpenedApp
-        .listen(_handleMessageOpenedApp);
+    // Foreground: Android does not auto-display FCM notifications.
+    FirebaseMessaging.onMessage.listen(_handleForegroundMessage);
+    FirebaseMessaging.onMessageOpenedApp.listen(_handleMessageOpenedApp);
+  }
+
+  static Future<void> _handleForegroundMessage(RemoteMessage message) async {
+    debugPrint('📬 Foreground Message Received');
+    debugPrint('Title: ${message.notification?.title}');
+    debugPrint('Body: ${message.notification?.body}');
+    debugPrint('Data: ${message.data}');
+    await NotificationService.showFromRemoteMessage(message);
   }
 
   static void _handleMessageOpenedApp(RemoteMessage message) {
     debugPrint('🔔 Notification Opened');
+    debugPrint('Title: ${message.notification?.title}');
+    debugPrint('Data: ${message.data}');
   }
 
   static Future<void> _checkInitialMessage() async {

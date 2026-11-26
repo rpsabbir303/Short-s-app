@@ -27,8 +27,9 @@ class FCMController extends GetxController {
     }
   }
 
-  Future<void> deleteToken() async {
-    await FCMService.deleteToken();
+  /// Clears local token only — does not invalidate Firebase FCM token.
+  Future<void> clearLocalToken() async {
+    await FCMService.clearLocalToken();
     fcmToken.value = null;
   }
 

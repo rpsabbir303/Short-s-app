@@ -330,6 +330,7 @@ Dio _getMyDio() {
       onError: (error, handler) async {
         final message = error.response?.data?['message']?.toString() ?? '';
         if (message.contains('This user is not found')) {
+          // Keep Firebase FCM token; only clear local prefs.
           await LocalStorage.removeAllPrefData();
           return;
         }

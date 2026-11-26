@@ -5,6 +5,7 @@ import 'package:testemu/core/config/route/app_routes.dart';
 import 'package:testemu/core/services/google_auth_service/apple_auth_service.dart';
 import 'package:testemu/core/services/google_auth_service/google_auth_service.dart';
 import 'package:testemu/core/services/notification/device_info_service.dart';
+import 'package:testemu/core/services/notification/fcm_service.dart';
 import 'package:testemu/core/utils/app_utils.dart';
 import 'package:testemu/core/utils/log/app_log.dart';
 import 'package:testemu/core/utils/log/error_log.dart';
@@ -84,7 +85,7 @@ class SignInController extends GetxController {
         );
         return;
       }
-      await googleLogin(success.firebaseIdToken);
+      await appleLogin(success.firebaseIdToken);
     } catch (e) {
       Utils.errorSnackBar(
         Get.context!,
@@ -114,8 +115,20 @@ class SignInController extends GetxController {
     }
   }
 
+  Future<void> appleLogin(String idToken) async {
+    final response = await authRepository.appleLogin(idToken: idToken);
+    if (response) {
+      Utils.successSnackBar(Get.context!, "Login successful", "Apple Login");
+      await updateFCMToken();
+      Get.offAllNamed(AppRoutes.navigation);
+    } else {
+      Utils.errorSnackBar(Get.context!, "Login failed", "Apple Login");
+    }
+  }
+
   Future<void> updateFCMToken() async {
     try {
+      await FCMService.ensureDeviceAndToken();
       final response = await notificationRepository.updateFCMToken();
       if (response) {
         appLog("FCM Token updated", source: "FCM Token");
@@ -124,7 +137,6 @@ class SignInController extends GetxController {
       }
     } catch (e) {
       errorLog(e);
-      rethrow;
     }
   }
 
@@ -152,8 +164,8 @@ class SignInController extends GetxController {
       password: passwordController.text,
     );
     if (response) {
-      Get.toNamed(AppRoutes.navigation);
       await updateFCMToken();
+      Get.offAllNamed(AppRoutes.navigation);
     } else {
       errorLog(response, source: "Sign In");
     }

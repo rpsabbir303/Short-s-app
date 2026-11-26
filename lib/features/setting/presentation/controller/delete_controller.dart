@@ -98,7 +98,8 @@ class DeleteController extends GetxController {
         password: deleteConfirmController.text,
       );
       if (response == true) {
-        LocalStorage.removeAllPrefData();
+        // Keep Firebase FCM token; only clear local prefs.
+        await LocalStorage.removeAllPrefData();
       }
     } catch (e) {
       errorLog(e, source: "Delete Account");

@@ -1,7 +1,11 @@
+import 'dart:io';
+
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:http/http.dart' as http;
+import 'package:path_provider/path_provider.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -10,6 +14,14 @@ class NotificationService {
       FlutterLocalNotificationsPlugin();
 
   static bool _timeZoneReady = false;
+  static bool _initialized = false;
+
+  static const String _defaultChannelId = 'high_importance_channel';
+  static const String _defaultChannelName = 'High Importance Notifications';
+  static const String _defaultTitle = 'New Notification';
+  static const String _defaultBody = '';
+  static const String _defaultSound = 'default';
+  static const int _defaultBadge = 1;
 
   /// Initialize timezone data (call before [init]).
   static Future<void> initTimeZone() async {
@@ -27,9 +39,11 @@ class NotificationService {
 
   /// Call this from main()
   static Future<void> init() async {
+    if (_initialized) return;
     await initTimeZone();
     await _initLocalNotification();
     await _initFirebaseNotification();
+    _initialized = true;
   }
 
   /// ---------------- LOCAL NOTIFICATION ----------------
@@ -55,18 +69,27 @@ class NotificationService {
     );
 
     await _createAndroidChannels();
+    await _requestAndroidNotificationsPermission();
 
     debugPrint('✅ Local notification initialized');
   }
 
+  static Future<void> _requestAndroidNotificationsPermission() async {
+    final androidPlugin = _notifications
+        .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>();
+    await androidPlugin?.requestNotificationsPermission();
+  }
+
   static Future<void> _createAndroidChannels() async {
     const AndroidNotificationChannel highChannel = AndroidNotificationChannel(
-      'high_importance_channel',
-      'High Importance Notifications',
+      _defaultChannelId,
+      _defaultChannelName,
       description: 'Used for important notifications',
       importance: Importance.high,
       playSound: true,
       enableVibration: true,
+      showBadge: true,
     );
 
     const AndroidNotificationChannel reminderChannel =
@@ -77,6 +100,7 @@ class NotificationService {
       importance: Importance.high,
       playSound: true,
       enableVibration: true,
+      showBadge: true,
     );
 
     final androidPlugin = _notifications
@@ -109,44 +133,177 @@ class NotificationService {
     debugPrint('✅ Firebase notification initialized');
   }
 
+  /// Show a notification from an FCM [RemoteMessage].
+  ///
+  /// Required (with defaults if missing): [title], [body]
+  /// Optional: image, sound, badge — fall back to defaults when omitted.
+  static Future<void> showFromRemoteMessage(RemoteMessage message) async {
+    final data = message.data;
+    final notification = message.notification;
+
+    final title = _firstNonEmpty([
+          notification?.title,
+          data['title']?.toString(),
+        ]) ??
+        _defaultTitle;
+
+    final body = _firstNonEmpty([
+          notification?.body,
+          data['body']?.toString(),
+        ]) ??
+        _defaultBody;
+
+    final imageUrl = _firstNonEmpty([
+      notification?.android?.imageUrl,
+      notification?.apple?.imageUrl,
+      data['image']?.toString(),
+      data['imageUrl']?.toString(),
+      data['image_url']?.toString(),
+    ]);
+
+    final sound = _firstNonEmpty([
+          data['sound']?.toString(),
+          notification?.android?.sound,
+          notification?.apple?.sound?.name,
+        ]) ??
+        _defaultSound;
+
+    final badge = int.tryParse(data['badge']?.toString() ?? '') ??
+        int.tryParse(data['badgeCount']?.toString() ?? '') ??
+        _defaultBadge;
+
+    await showNotification(
+      title: title,
+      body: body,
+      imageUrl: imageUrl,
+      sound: sound,
+      badge: badge,
+      data: data,
+    );
+  }
+
   /// ---------------- SHOW LOCAL NOTIFICATION ----------------
   static Future<void> showNotification({
     String? title,
     String? body,
+    String? imageUrl,
+    String? sound,
+    int? badge,
     Map<String, dynamic>? data,
   }) async {
-    const AndroidNotificationDetails androidDetails =
-        AndroidNotificationDetails(
-      'high_importance_channel',
-      'High Importance Notifications',
+    if (!_initialized) {
+      await init();
+    }
+
+    final resolvedTitle =
+        (title != null && title.trim().isNotEmpty) ? title : _defaultTitle;
+    final resolvedBody = body ?? _defaultBody;
+    final resolvedSound =
+        (sound != null && sound.trim().isNotEmpty) ? sound : _defaultSound;
+    final resolvedBadge = badge ?? _defaultBadge;
+    final playSound = resolvedSound.toLowerCase() != 'false' &&
+        resolvedSound.toLowerCase() != 'off';
+
+    StyleInformation? styleInformation;
+    AndroidBitmap<Object>? largeIcon;
+    List<DarwinNotificationAttachment>? iosAttachments;
+
+    if (imageUrl != null && imageUrl.trim().isNotEmpty) {
+      final bytes = await _downloadImageBytes(imageUrl);
+      if (bytes != null && bytes.isNotEmpty) {
+        final bitmap = ByteArrayAndroidBitmap(bytes);
+        largeIcon = bitmap;
+        styleInformation = BigPictureStyleInformation(
+          bitmap,
+          largeIcon: bitmap,
+          contentTitle: resolvedTitle,
+          summaryText: resolvedBody,
+          hideExpandedLargeIcon: true,
+        );
+
+        final iosPath = await _saveBytesToTempFile(bytes, 'fcm_image.jpg');
+        if (iosPath != null) {
+          iosAttachments = [DarwinNotificationAttachment(iosPath)];
+        }
+      }
+    }
+
+    final AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
+      _defaultChannelId,
+      _defaultChannelName,
       channelDescription: 'Used for important notifications',
       importance: Importance.high,
       priority: Priority.high,
-      playSound: true,
+      playSound: playSound,
       enableVibration: true,
       icon: '@mipmap/ic_launcher',
+      largeIcon: largeIcon,
+      styleInformation: styleInformation,
+      number: resolvedBadge,
+      channelShowBadge: true,
     );
 
-    const DarwinNotificationDetails iosDetails = DarwinNotificationDetails(
+    final DarwinNotificationDetails iosDetails = DarwinNotificationDetails(
       presentAlert: true,
-      presentSound: true,
+      presentSound: playSound,
       presentBadge: true,
+      badgeNumber: resolvedBadge,
+      sound: playSound ? (resolvedSound == _defaultSound ? null : resolvedSound) : null,
+      attachments: iosAttachments,
     );
 
-    const NotificationDetails details = NotificationDetails(
+    final NotificationDetails details = NotificationDetails(
       android: androidDetails,
       iOS: iosDetails,
     );
 
     await _notifications.show(
       id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
-      title: title ?? 'New Notification',
-      body: body ?? '',
+      title: resolvedTitle,
+      body: resolvedBody,
       notificationDetails: details,
       payload: data?.toString(),
     );
 
-    debugPrint('📬 Local notification shown');
+    debugPrint(
+      '📬 Local notification shown (title=$resolvedTitle, image=${imageUrl != null})',
+    );
+  }
+
+  static String? _firstNonEmpty(List<String?> values) {
+    for (final value in values) {
+      if (value != null && value.trim().isNotEmpty) return value.trim();
+    }
+    return null;
+  }
+
+  static Future<Uint8List?> _downloadImageBytes(String url) async {
+    try {
+      final response = await http
+          .get(Uri.parse(url))
+          .timeout(const Duration(seconds: 8));
+      if (response.statusCode == 200 && response.bodyBytes.isNotEmpty) {
+        return response.bodyBytes;
+      }
+    } catch (e) {
+      debugPrint('⚠️ Notification image download failed: $e');
+    }
+    return null;
+  }
+
+  static Future<String?> _saveBytesToTempFile(
+    Uint8List bytes,
+    String fileName,
+  ) async {
+    try {
+      final dir = await getTemporaryDirectory();
+      final file = File('${dir.path}/$fileName');
+      await file.writeAsBytes(bytes, flush: true);
+      return file.path;
+    } catch (e) {
+      debugPrint('⚠️ Notification image temp save failed: $e');
+      return null;
+    }
   }
 
   /// Schedule a release reminder at [scheduledAt].
