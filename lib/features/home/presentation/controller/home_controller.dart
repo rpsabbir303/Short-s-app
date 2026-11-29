@@ -18,6 +18,7 @@ import 'package:testemu/features/my_list/presenter/controller/my_list_controller
 import 'package:testemu/features/notifications/data/model/notification_model.dart';
 import 'package:testemu/features/notifications/presentation/controller/notifications_controller.dart';
 import 'package:testemu/features/profile/presentation/controller/profile_controller.dart';
+import 'package:testemu/core/services/notification/reminder_permission_service.dart';
 import 'package:testemu/core/services/reminder/local_reminder_model.dart';
 import 'package:testemu/core/services/reminder/reminder_local_service.dart';
 import 'package:testemu/core/utils/app_snackbar.dart';
@@ -493,6 +494,16 @@ class HomeController extends GetxController {
           'You will no longer be notified about $title',
         );
       } else {
+        final allowed =
+            await ReminderPermissionService.ensureReminderPermission();
+        if (!allowed) {
+          AppSnackBar.error(
+            'Permission needed',
+            'Allow reminders to get notified when $title is available',
+          );
+          return;
+        }
+
         await _reminderLocal.setReminder(
           LocalReminder(
             id: reminderId,

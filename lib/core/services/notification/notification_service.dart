@@ -53,9 +53,9 @@ class NotificationService {
 
     const DarwinInitializationSettings iosSettings =
         DarwinInitializationSettings(
-      requestAlertPermission: true,
-      requestBadgePermission: true,
-      requestSoundPermission: true,
+      requestAlertPermission: false,
+      requestBadgePermission: false,
+      requestSoundPermission: false,
     );
 
     const InitializationSettings settings = InitializationSettings(
@@ -109,8 +109,6 @@ class NotificationService {
 
     await androidPlugin?.createNotificationChannel(highChannel);
     await androidPlugin?.createNotificationChannel(reminderChannel);
-
-    await androidPlugin?.requestExactAlarmsPermission();
   }
 
   /// ---------------- FIREBASE NOTIFICATION ----------------

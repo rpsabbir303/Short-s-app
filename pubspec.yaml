@@ -19,7 +19,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
 # version: 1.0.6+34  # iOS VERSION
 
-version: 1.0.2+18 # ANDROID VERSION
+version: 1.0.2+28 # ANDROID VERSION
 
 environment:
   sdk: ^3.9.0

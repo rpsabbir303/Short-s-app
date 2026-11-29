@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "651738200724-3liituacs5ioe2dsmpffr33kt3n5qu7k.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.rubengalindo.creepyshorts",
+            "certificate_hash": "8e1e296e52438067511b03139d260116ccf0dc9d"
+          }
+        },
+        {
           "client_id": "651738200724-b7ndko1206463krk4qiak4qjrgd1ek4f.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {

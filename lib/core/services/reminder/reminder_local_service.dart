@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:testemu/core/services/notification/notification_service.dart';
+import 'package:testemu/core/services/notification/reminder_permission_service.dart';
 import 'package:testemu/core/services/reminder/local_reminder_model.dart';
 import 'package:testemu/core/services/storage/storage_keys.dart';
 import 'package:testemu/core/utils/log/app_log.dart';
@@ -64,6 +65,14 @@ class ReminderLocalService {
   }
 
   Future<void> rescheduleAll() async {
+    if (!await ReminderPermissionService.hasReminderPermission()) {
+      appLog(
+        'Skipped reminder reschedule: permission not granted',
+        source: 'ReminderLocalService',
+      );
+      return;
+    }
+
     final reminders = await loadReminders();
     final now = DateTime.now();
     for (final reminder in reminders) {
