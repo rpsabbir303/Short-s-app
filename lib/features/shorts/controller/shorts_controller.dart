@@ -242,6 +242,9 @@ class ShortsScontroller extends GetxController {
         if (videos.isNotEmpty) {
           _initializeVideoForIndex(0);
         }
+      } else if (response.success) {
+        await _clearLoadedVideos();
+        printInfo(info: '✅ Shorts API returned an empty list');
       } else {
         hasError.value = true;
         errorMessage.value = response.message.isEmpty
@@ -613,6 +616,16 @@ class ShortsScontroller extends GetxController {
     for (final key in keysToRemove) {
       await _disposeControllerAtIndex(key);
     }
+  }
+
+  Future<void> _clearLoadedVideos() async {
+    final indexes = _videoControllers.keys.toList();
+    for (final index in indexes) {
+      await _disposeControllerAtIndex(index);
+    }
+    _likeStates.clear();
+    shortsVideosList.clear();
+    currentIndex.value = 0;
   }
 
   Future<void> _disposeControllerAtIndex(int index) async {

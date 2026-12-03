@@ -106,7 +106,7 @@ class _ExpandableFaqTileState extends State<_ExpandableFaqTile> {
               padding: EdgeInsets.only(top: 14.h),
               child: CommonText(
                 text: widget.answer,
-                textAlign: TextAlign.justify,
+                textAlign: TextAlign.left,
                 maxLines: _expanded ? 1000 : 3,
                 fontSize: 14.sp,
                 fontWeight: FontWeight.w400,
