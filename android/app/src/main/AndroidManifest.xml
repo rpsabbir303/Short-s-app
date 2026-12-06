@@ -1,67 +1,86 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.rubengalindo.creepyshorts">
-
     <!-- Permissions -->
-    <uses-permission android:name="android.permission.INTERNET"/>
-    <uses-permission android:name="android.permission.CAMERA"/>
-
+    <uses-permission
+        android:name="android.permission.INTERNET"/>
+    <uses-permission
+        android:name="android.permission.CAMERA"/>
     <!-- Push notifications (FCM) -->
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
-    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
-    <uses-permission android:name="android.permission.VIBRATE"/>
-    <uses-permission android:name="android.permission.WAKE_LOCK"/>
-    <uses-permission android:name="com.android.vending.BILLING" />
-
+    <uses-permission
+        android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission
+        android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <uses-permission
+        android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+    <uses-permission
+        android:name="android.permission.VIBRATE"/>
+    <uses-permission
+        android:name="android.permission.WAKE_LOCK"/>
+    <uses-permission
+        android:name="com.android.vending.BILLING"/>
     <!-- Queries for Android 11+ to handle external files & intents -->
     <queries>
         <!-- Generic intent for processing text -->
         <intent>
-            <action android:name="android.intent.action.PROCESS_TEXT"/>
-            <data android:mimeType="text/plain"/>
+            <action
+                android:name="android.intent.action.PROCESS_TEXT"/>
+            <data
+                android:mimeType="text/plain"/>
         </intent>
-        
         <!-- WhatsApp -->
-        <package android:name="com.whatsapp" />
+        <package
+            android:name="com.whatsapp"/>
         <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data android:scheme="whatsapp" />
+            <action
+                android:name="android.intent.action.VIEW"/>
+            <data
+                android:scheme="whatsapp"/>
         </intent>
-        
         <!-- Facebook -->
-        <package android:name="com.facebook.katana" />
+        <package
+            android:name="com.facebook.katana"/>
         <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data android:scheme="fb" />
+            <action
+                android:name="android.intent.action.VIEW"/>
+            <data
+                android:scheme="fb"/>
         </intent>
-        
         <!-- Twitter/X -->
-        <package android:name="com.twitter.android" />
+        <package
+            android:name="com.twitter.android"/>
         <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data android:scheme="twitter" />
+            <action
+                android:name="android.intent.action.VIEW"/>
+            <data
+                android:scheme="twitter"/>
         </intent>
-
         <!-- Instagram -->
-        <package android:name="com.instagram.android" />
+        <package
+            android:name="com.instagram.android"/>
         <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data android:scheme="instagram" />
+            <action
+                android:name="android.intent.action.VIEW"/>
+            <data
+                android:scheme="instagram"/>
         </intent>
-        
         <!-- Generic web browsing for fallbacks -->
         <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <category android:name="android.intent.category.BROWSABLE" />
-            <data android:scheme="https" />
+            <action
+                android:name="android.intent.action.VIEW"/>
+            <category
+                android:name="android.intent.category.BROWSABLE"/>
+            <data
+                android:scheme="https"/>
         </intent>
         <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <category android:name="android.intent.category.BROWSABLE" />
-            <data android:scheme="http" />
+            <action
+                android:name="android.intent.action.VIEW"/>
+            <category
+                android:name="android.intent.category.BROWSABLE"/>
+            <data
+                android:scheme="http"/>
         </intent>
     </queries>
-
     <application
         android:name="${applicationName}"
         android:label="Creepy Shorts"
@@ -69,11 +88,9 @@
         android:usesCleartextTraffic="true"
         android:hardwareAccelerated="true"
         android:largeHeap="true">
-
         <!-- Main Flutter Activity -->
         <activity
             android:name=".MainActivity"
-            android:screenOrientation="portrait"
             android:exported="true"
             android:launchMode="singleTop"
             android:taskAffinity=""
@@ -81,76 +98,80 @@
             android:hardwareAccelerated="true"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
             android:windowSoftInputMode="adjustResize">
-
             <meta-data
                 android:name="io.flutter.embedding.android.NormalTheme"
                 android:resource="@style/NormalTheme"/>
-
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-
             <!-- 🔗 Deep Link Intent Filter - Custom Scheme -->
             <intent-filter>
-                <action android:name="android.intent.action.VIEW"/>
-                <category android:name="android.intent.category.DEFAULT"/>
-                <category android:name="android.intent.category.BROWSABLE"/>
+                <action
+                    android:name="android.intent.action.VIEW"/>
+                <category
+                    android:name="android.intent.category.DEFAULT"/>
+                <category
+                    android:name="android.intent.category.BROWSABLE"/>
                 <!-- creepyshorts://shorts/VIDEO_ID -->
                 <data
                     android:scheme="creepyshorts"
                     android:host="shorts"
                     android:pathPrefix="/"/>
             </intent-filter>
-
             <!-- 🔗 Deep Link Intent Filter - HTTPS (Universal Links) -->
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW"/>
-                <category android:name="android.intent.category.DEFAULT"/>
-                <category android:name="android.intent.category.BROWSABLE"/>
+            <intent-filter
+                android:autoVerify="true">
+                <action
+                    android:name="android.intent.action.VIEW"/>
+                <category
+                    android:name="android.intent.category.DEFAULT"/>
+                <category
+                    android:name="android.intent.category.BROWSABLE"/>
                 <!-- https://api.creepy-shorts.com/shorts/VIDEO_ID -->
                 <data
                     android:scheme="https"
                     android:host="api.creepy-shorts.com"
                     android:pathPrefix="/shorts"/>
             </intent-filter>
-            
             <!-- 🔗 Additional Deep Link - Support for www subdomain -->
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW"/>
-                <category android:name="android.intent.category.DEFAULT"/>
-                <category android:name="android.intent.category.BROWSABLE"/>
+            <intent-filter
+                android:autoVerify="true">
+                <action
+                    android:name="android.intent.action.VIEW"/>
+                <category
+                    android:name="android.intent.category.DEFAULT"/>
+                <category
+                    android:name="android.intent.category.BROWSABLE"/>
                 <data
                     android:scheme="https"
                     android:host="www.api.creepy-shorts.com"
                     android:pathPrefix="/shorts"/>
             </intent-filter>
-            
             <!-- 🔗 HTTP fallback (for testing) -->
             <intent-filter>
-                <action android:name="android.intent.action.VIEW"/>
-                <category android:name="android.intent.category.DEFAULT"/>
-                <category android:name="android.intent.category.BROWSABLE"/>
+                <action
+                    android:name="android.intent.action.VIEW"/>
+                <category
+                    android:name="android.intent.category.DEFAULT"/>
+                <category
+                    android:name="android.intent.category.BROWSABLE"/>
                 <data
                     android:scheme="http"
                     android:host="api.creepy-shorts.com"
                     android:pathPrefix="/shorts"/>
             </intent-filter>
-
         </activity>
-
         <!-- ⚡ UCrop Activity for image cropping -->
         <activity
             android:name="com.yalantis.ucrop.UCropActivity"
             android:screenOrientation="portrait"
             android:theme="@style/Theme.AppCompat.Light.NoActionBar"
             android:exported="false"/>
-
         <!-- Flutter embedding meta -->
         <meta-data
             android:name="flutterEmbedding"
             android:value="2"/>
-
         <!-- FCM: default notification channel for background/terminated notifications -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
@@ -158,7 +179,6 @@
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
             android:resource="@mipmap/ic_launcher"/>
-
         <receiver
             android:exported="false"
             android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"/>
@@ -166,11 +186,11 @@
             android:exported="false"
             android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
             <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED"/>
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action
+                    android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action
+                    android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
             </intent-filter>
         </receiver>
-
     </application>
-
 </manifest>
